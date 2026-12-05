@@ -423,6 +423,18 @@ footer {
  .periodic {grid-template-columns:repeat(9,minmax(25px,1fr))}
  header h1 {font-size:24px}
 }
+.world-intro {
+ display:flex;align-items:center;gap:18px;padding:18px;margin:16px 0;
+ background:linear-gradient(120deg,#102d42,#17485a);border:1px solid #39788a;border-radius:12px;
+}
+.world-globe {font-size:64px;filter:drop-shadow(0 0 12px #58dfe0)}
+.world-region-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:16px 0}
+.world-region {padding:13px;background:#17394c;border:1px solid #3b7184;border-radius:9px;text-align:center;color:#d9f5f5}
+.world-location {padding:14px;background:#17394c;border:1px solid #39677a;border-radius:9px;line-height:1.55}
+.world-location b {color:#7fe9e1}
+.world-location small {display:block;color:#a9c4d0;margin-top:5px}
+.world-region.active {outline:2px solid #5ce1d7;box-shadow:0 0 14px #5ce1d755}
+@media(max-width:600px){.world-intro{align-items:flex-start}.world-globe{font-size:42px}}
 </style>
 </head>
 
@@ -437,6 +449,7 @@ footer {
 <nav>
  <button class="active" onclick="showPage('lab',this)">🧪 Laboratory</button>
  <button onclick="showPage('table',this)">⚛ Periodic Table</button>
+ <button onclick="showPage('world',this)">🌍 Element Atlas</button>
  <button onclick="showPage('exam',this)">🔬 Microscope</button>
  <button onclick="showPage('journal',this)">📚 Research Journal</button>
  <button onclick="showPage('quiz',this)">🧠 Quiz Room</button>
@@ -584,6 +597,38 @@ footer {
   </div>
  </div>
 
+</section>
+
+<!-- WORLD_OCCURRENCE_EXPLORER_V1 -->
+<section id="world" class="page">
+ <div class="panel">
+  <h2>🌍 Element Atlas — Where Elements Are Found</h2>
+  <p class="muted">Explore natural occurrence, important mineral regions, and well-known geological settings around Earth.</p>
+  <div class="filters">
+   <input id="occurrenceSearch" placeholder="Search an element by name or symbol..." oninput="filterOccurrenceElements()">
+   <select id="occurrenceElement" onchange="renderOccurrenceExplorer()"></select>
+   <select id="occurrenceRegion" onchange="renderOccurrenceExplorer()">
+    <option value="all">All world regions</option>
+    <option value="Africa">Africa</option><option value="Asia">Asia</option>
+    <option value="Europe">Europe</option><option value="North America">North America</option>
+    <option value="South America">South America</option><option value="Oceania">Oceania</option>
+    <option value="Oceans & atmosphere">Oceans & atmosphere</option>
+   </select>
+  </div>
+  <div class="world-intro">
+   <div class="world-globe">🌐</div>
+   <div><b id="occurrenceTitle">Choose an element</b><p id="occurrenceSummary" class="muted">Select an element to explore where it occurs naturally and which regions are known for its deposits.</p></div>
+  </div>
+  <div class="world-region-grid" id="worldRegionCards">
+   <div class="world-region">🌍 <b>Africa</b></div><div class="world-region">🌏 <b>Asia</b></div>
+   <div class="world-region">🌍 <b>Europe</b></div><div class="world-region">🌎 <b>North America</b></div>
+   <div class="world-region">🌎 <b>South America</b></div><div class="world-region">🌏 <b>Oceania</b></div>
+  </div>
+  <h3>📍 Notable natural occurrence areas</h3>
+  <div id="occurrenceLocations" class="journal-grid"><p class="muted">Choose an element to view its occurrence notes.</p></div>
+  <div class="status" id="occurrenceFact"></div>
+  <p class="muted" style="font-size:12px;margin-top:14px">Learning note: these are examples of natural occurrence and notable mineral districts, not a live map of mines, current production rankings, or a complete list of deposits. Many elements are widespread in Earth's crust, oceans, or atmosphere; some are only present in trace amounts.</p>
+ </div>
 </section>
 
 <!-- MICROSCOPE -->
@@ -871,6 +916,88 @@ function showElementInfo(e) {
  document.getElementById("tableInfo").innerHTML=info;
 }
 
+
+// WORLD_OCCURRENCE_EXPLORER_V1
+// Curated examples of natural occurrence; not a live inventory of operating mines.
+const elementOccurrence = {
+ H:{summary:"Hydrogen is abundant in water and organic matter. On Earth it is rarely found as a large store of free hydrogen gas.",places:[["Oceans & atmosphere","Oceans worldwide","Bound in water (H₂O); also present in living organisms and hydrocarbons.","Water and organic matter"],["Asia","Western Siberian and Middle Eastern sedimentary basins","Occurs in water and hydrocarbon-bearing geological formations.","Natural gas and petroleum systems"]]},
+ He:{summary:"Helium occurs in some natural gas reservoirs, where it accumulates from the radioactive decay of uranium and thorium in rocks.",places:[["North America","United States — Texas, Oklahoma and other gas-producing regions","Helium-bearing natural gas reservoirs have been important sources.","Helium-rich natural gas"],["Africa","Tanzania — Rukwa region","A notable natural helium gas discovery in rift-related geological systems.","Gas trapped in volcanic and sedimentary settings"]]},
+ C:{summary:"Carbon is found in living things, carbonate rocks, coal, petroleum, natural gas, graphite and diamond deposits.",places:[["Africa","Botswana and South Africa","Known diamond-bearing kimberlite regions.","Diamond"],["Asia","China and India","Large coal-bearing sedimentary basins and graphite occurrences.","Coal and graphite"],["Oceans & atmosphere","Global oceans and atmosphere","Carbon circulates as dissolved bicarbonate/carbonate and atmospheric carbon dioxide.","Carbon cycle"]]},
+ N:{summary:"Nitrogen makes up most of Earth's atmosphere. It also occurs in soils, living organisms and nitrate minerals.",places:[["Oceans & atmosphere","Earth's atmosphere","The atmosphere is the largest accessible reservoir of nitrogen.","Nitrogen gas"],["South America","Chile — Atacama Desert","Historic natural nitrate deposits occur in arid regions.","Nitrate minerals"]]},
+ O:{summary:"Oxygen is widespread in the atmosphere, water and rocks, mostly chemically combined with other elements.",places:[["Oceans & atmosphere","Global atmosphere and oceans","Present as atmospheric oxygen and as part of water molecules.","Air and water"],["Worldwide","Earth's crust","A major component of silicate and oxide minerals.","Silicate and oxide minerals"]]},
+ Na:{summary:"Sodium is common in seawater and evaporite deposits, especially as halite (rock salt).",places:[["Oceans & atmosphere","All oceans","Dissolved sodium ions are abundant in seawater.","Seawater"],["Asia","China and India","Rock-salt and brine deposits occur in several sedimentary basins.","Halite and brines"],["North America","United States — Great Salt Lake region","Saline lakes and evaporite settings contain sodium salts.","Brines and evaporites"]]},
+ Mg:{summary:"Magnesium occurs in seawater, dolomite, magnesite and many silicate minerals.",places:[["Oceans & atmosphere","All oceans","Dissolved magnesium is a major constituent of seawater.","Seawater"],["Asia","China","Important magnesite deposits occur in northeastern China.","Magnesite"],["Europe","Greece","Magnesite-bearing geological formations are present.","Magnesite"]]},
+ Al:{summary:"Aluminium is extracted mainly from bauxite, a residual ore formed by intense weathering in tropical and subtropical climates.",places:[["Oceania","Australia — Western Australia and Queensland","Major bauxite-bearing regions.","Bauxite"],["Africa","Guinea — Boké region","Extensive lateritic bauxite deposits.","Bauxite"],["Asia","India — Odisha","Important bauxite-bearing plateaus.","Bauxite"],["South America","Brazil — Pará","Large tropical bauxite deposits.","Bauxite"]]},
+ Si:{summary:"Silicon is abundant in quartz, sand and silicate minerals throughout Earth's crust.",places:[["Worldwide","Continental crust","Quartz and feldspar-bearing rocks occur on every continent.","Quartz and silicates"],["Oceania","Australia","Large silica sand and quartz occurrences.","Silica sand and quartz"]]},
+ P:{summary:"Phosphorus is concentrated in phosphate rock, especially apatite deposits.",places:[["Africa","Morocco and Western Sahara","Among the world's best-known extensive phosphate-bearing regions.","Phosphorite"],["North America","United States — Florida and the western states","Important sedimentary phosphate deposits.","Phosphate rock"],["Asia","China","Large phosphate rock occurrences.","Apatite and phosphorite"]]},
+ S:{summary:"Sulfur occurs in sulfide and sulfate minerals, volcanic areas, and sedimentary deposits associated with evaporites and hydrocarbons.",places:[["Asia","Indonesia — volcanic regions","Native sulfur can occur around active and dormant volcanic systems.","Volcanic sulfur"],["Europe","Italy — Sicily","Historically important native sulfur deposits.","Native sulfur"],["Worldwide","Sedimentary basins","Sulfur may occur in evaporite formations and around petroleum systems.","Sulfide and sulfate minerals"]]},
+ Cl:{summary:"Chlorine occurs mainly as chloride ions in seawater and as halite and other evaporite minerals.",places:[["Oceans & atmosphere","All oceans","Chloride is the dominant dissolved anion in seawater.","Seawater"],["Asia","Pakistan — Salt Range","Extensive rock-salt deposits.","Halite"],["Europe","Germany and Poland","Important evaporite salt formations.","Halite"]]},
+ K:{summary:"Potassium occurs in feldspar and mica minerals, and in evaporite deposits containing potash salts.",places:[["North America","Canada — Saskatchewan","Major potash-bearing sedimentary deposits.","Sylvite and carnallite"],["Europe","Belarus and Germany","Notable potash evaporite basins.","Potash salts"],["Asia","Russia — Ural region","Potassium-bearing evaporite deposits occur in the region.","Potash minerals"]]},
+ Ca:{summary:"Calcium is abundant in limestone, chalk, marble, gypsum, shells and other minerals.",places:[["Worldwide","Sedimentary basins on every continent","Limestone and chalk are widespread.","Calcite and aragonite"],["Europe","France and Italy","Large limestone and marble formations.","Carbonate rocks"],["Asia","India","Limestone occurs widely in many states.","Limestone"]]},
+ Ti:{summary:"Titanium occurs mainly in ilmenite and rutile, often concentrated in heavy-mineral beach sands and igneous rocks.",places:[["Oceania","Australia — eastern and western coasts","Important mineral-sand deposits.","Ilmenite and rutile"],["Africa","South Africa","Heavy-mineral sands and hard-rock deposits.","Ilmenite and rutile"],["Asia","India — coastal belts","Beach-sand mineral deposits.","Ilmenite and rutile"]]},
+ V:{summary:"Vanadium is found in titaniferous magnetite, some sedimentary rocks and certain uranium-bearing deposits.",places:[["Africa","South Africa — Bushveld Complex","Vanadium-bearing magnetite layers.","Vanadium-bearing magnetite"],["Asia","China","Vanadium occurs in stone-coal and other deposits.","Vanadium-bearing shale"],["South America","Brazil","Vanadium-bearing titaniferous deposits occur.","Magnetite"]]},
+ Cr:{summary:"Chromium is concentrated in chromite, commonly associated with ultramafic rocks and layered igneous complexes.",places:[["Africa","South Africa — Bushveld Complex","A globally important chromite-bearing igneous complex.","Chromite"],["Asia","Kazakhstan","Large chromite deposits occur in ultramafic rocks.","Chromite"],["Asia","India — Odisha","Chromite-bearing belts.","Chromite"]]},
+ Mn:{summary:"Manganese occurs in oxide minerals on land and in nodules and crusts on the deep ocean floor.",places:[["Africa","South Africa — Kalahari Manganese Field","One of the major land-based manganese districts.","Manganese ores"],["Asia","India — Odisha","Important manganese-bearing belts.","Manganese oxides"],["Oceans & atmosphere","Pacific Ocean floor","Polymetallic nodules contain manganese with other metals.","Manganese nodules"]]},
+ Fe:{summary:"Iron is widespread in Earth's crust and is concentrated in banded iron formations, magnetite and hematite ores.",places:[["Oceania","Australia — Pilbara, Western Australia","Extensive banded iron formations and iron ore deposits.","Hematite and magnetite"],["South America","Brazil — Carajás and Minas Gerais","Major iron-rich geological provinces.","Hematite and itabirite"],["Asia","India — Odisha and Jharkhand","Large iron ore-bearing belts.","Hematite and magnetite"],["Africa","South Africa — Northern Cape","Iron ore deposits associated with ancient sedimentary formations.","Hematite"]]},
+ Co:{summary:"Cobalt occurs with copper and nickel ores, especially in sediment-hosted copper deposits and magmatic sulfide systems.",places:[["Africa","Democratic Republic of the Congo — Copperbelt","Cobalt is associated with copper-bearing sedimentary deposits.","Copper-cobalt ores"],["Oceania","Australia","Cobalt occurs in nickel laterites and sulfide deposits.","Nickel-cobalt ores"],["North America","Canada","Cobalt occurs in several hard-rock districts.","Sulfide ores"]]},
+ Ni:{summary:"Nickel is concentrated in laterite deposits formed by tropical weathering and in magmatic sulfide ores.",places:[["Asia","Indonesia — Sulawesi and Maluku","Extensive nickel laterite deposits.","Nickel laterite"],["Oceania","New Caledonia","Major lateritic nickel deposits.","Nickel laterite"],["North America","Canada — Sudbury, Ontario","Important magmatic nickel-copper sulfide district.","Sulfide ores"]]},
+ Cu:{summary:"Copper occurs in porphyry copper systems, sediment-hosted deposits and volcanic-hosted massive sulfide deposits.",places:[["South America","Chile — Atacama and northern Chile","Major porphyry copper districts.","Copper sulfides"],["South America","Peru — Andes","Numerous copper-bearing porphyry systems.","Copper sulfides"],["Africa","DR Congo and Zambia — Central African Copperbelt","Extensive sediment-hosted copper-cobalt deposits.","Copper ores"],["North America","United States — Arizona","Well-known porphyry copper districts.","Copper sulfides"]]},
+ Zn:{summary:"Zinc is mainly found in sphalerite, often with lead and silver in sediment-hosted or volcanic-hosted ore deposits.",places:[["Asia","China","Zinc-lead deposits occur in several mineral provinces.","Sphalerite"],["Oceania","Australia — Broken Hill and Mount Isa","Important zinc-lead-silver districts.","Sphalerite and galena"],["North America","Canada — British Columbia","Zinc-rich massive sulfide deposits.","Sphalerite"]]},
+ Mo:{summary:"Molybdenum is commonly concentrated in porphyry molybdenum and porphyry copper-molybdenum systems.",places:[["North America","United States — Colorado","Classic porphyry molybdenum deposits.","Molybdenite"],["South America","Chile","Molybdenum is associated with large porphyry copper systems.","Molybdenite"],["Asia","China","Molybdenum deposits occur in several regions.","Molybdenite"]]},
+ Ag:{summary:"Silver occurs in native form and in many lead-zinc, copper and gold ore systems.",places:[["North America","Mexico — Zacatecas and other districts","Long-known silver-bearing mineral belts.","Native silver and silver sulfides"],["South America","Peru","Silver occurs in polymetallic and epithermal deposits.","Silver-bearing ores"],["North America","United States — Nevada","Silver is associated with gold and other metal deposits.","Silver-bearing veins"]]},
+ Sn:{summary:"Tin is mainly obtained from cassiterite, found in granites, pegmatites and associated alluvial deposits.",places:[["Asia","China — Yunnan","Important tin-bearing granitic provinces.","Cassiterite"],["Asia","Indonesia — Bangka and Belitung","Famous alluvial and coastal tin deposits.","Cassiterite"],["South America","Peru — San Rafael","A major hard-rock tin deposit.","Cassiterite"]]},
+ W:{summary:"Tungsten is concentrated in wolframite and scheelite, commonly near granitic intrusions.",places:[["Asia","China","Numerous tungsten-bearing districts.","Wolframite and scheelite"],["Europe","Portugal","Historic tungsten-bearing districts.","Wolframite"],["South America","Bolivia","Tungsten occurs in Andean vein deposits.","Wolframite"]]},
+ Li:{summary:"Lithium is found in continental brines and hard-rock minerals such as spodumene and petalite.",places:[["Oceania","Australia — Greenbushes, Western Australia","Major hard-rock spodumene deposit.","Spodumene"],["South America","Chile — Atacama Salt Flat","Lithium-bearing continental brines.","Brine"],["South America","Argentina — Puna region","Lithium-bearing salt-flat brines.","Brine"],["Asia","China","Both hard-rock and brine occurrences are known.","Spodumene and brines"]]},
+ B:{summary:"Boron occurs in evaporite deposits, commonly as borate minerals in arid basins.",places:[["Asia","Türkiye — Anatolia","Extensive borate mineral deposits.","Borax and colemanite"],["North America","United States — California and Nevada","Important borate-bearing desert basins.","Borates"],["South America","Argentina","Borate deposits occur in the Puna region.","Borate minerals"]]},
+ F:{summary:"Fluorine occurs mainly in fluorite, fluorapatite and other fluoride-bearing minerals.",places:[["Asia","China","Fluorite deposits occur in several provinces.","Fluorite"],["Africa","South Africa","Fluorite-bearing deposits.","Fluorite"],["North America","Mexico","Important fluorite districts.","Fluorite"]]},
+ Ba:{summary:"Barium occurs chiefly in barite and witherite, often in hydrothermal veins and sedimentary deposits.",places:[["Asia","China","Major barite-bearing regions.","Barite"],["India","India — Andhra Pradesh and Rajasthan","Barite and other barium mineral occurrences.","Barite"],["North America","United States","Barite occurs in several sedimentary and vein deposits.","Barite"]]},
+ Sr:{summary:"Strontium occurs mainly in celestite and strontianite, often in sedimentary evaporite settings.",places:[["Europe","Spain","Notable celestite deposits.","Celestite"],["North America","Mexico","Strontium-bearing mineral deposits.","Celestite"],["Asia","China","Celestite occurrences.","Celestite"]]},
+ Zr:{summary:"Zirconium is mainly found in zircon, often concentrated in heavy-mineral beach sands.",places:[["Oceania","Australia","Large zircon-bearing mineral-sand deposits.","Zircon"],["Africa","South Africa","Heavy-mineral sand deposits.","Zircon"],["Asia","India","Coastal heavy-mineral sands contain zircon.","Zircon"]]},
+ Nb:{summary:"Niobium is concentrated in pyrochlore and related minerals, often in carbonatite complexes.",places:[["South America","Brazil — Araxá and Catalão","Major niobium-bearing carbonatite complexes.","Pyrochlore"],["North America","Canada — Niobec, Québec","A notable niobium deposit.","Pyrochlore"]]},
+ Ta:{summary:"Tantalum occurs in tantalite and related minerals, often in pegmatites and some alluvial deposits.",places:[["Africa","Rwanda and Democratic Republic of the Congo","Tantalum-bearing coltan minerals occur in parts of the Central African region.","Coltan / tantalite"],["Oceania","Australia","Tantalum-bearing pegmatite deposits.","Tantalite"],["South America","Brazil","Tantalum occurs in pegmatite districts.","Tantalite"]]},
+ REE:{summary:"Rare-earth elements occur together in minerals such as bastnäsite and monazite, and in ion-adsorption clays.",places:[["Asia","China — Inner Mongolia and southern provinces","Important light and heavy rare-earth-bearing deposits.","Bastnäsite and ion-adsorption clays"],["Oceania","Australia — Mount Weld","A notable rare-earth deposit.","Monazite and rare-earth minerals"],["North America","United States — Mountain Pass, California","A major rare-earth-bearing carbonatite deposit.","Bastnäsite"]]},
+ Au:{summary:"Gold occurs in quartz veins, disseminated deposits and alluvial sediments where weathering concentrates dense grains.",places:[["Africa","South Africa — Witwatersrand Basin","Famous ancient gold-bearing sedimentary basin.","Gold-bearing conglomerates"],["Oceania","Australia — Western Australia","Numerous greenstone-belt gold districts.","Native gold"],["Asia","China","Gold occurs in several orogenic and other deposit types.","Native gold"],["North America","Canada — Canadian Shield","Gold-bearing greenstone belts and veins.","Native gold"]]},
+ Hg:{summary:"Mercury is most commonly associated with cinnabar in hydrothermal and volcanic-related mineral systems.",places:[["Europe","Spain — Almadén","Historically famous cinnabar district.","Cinnabar"],["Asia","China","Cinnabar deposits occur in several provinces.","Cinnabar"],["North America","United States — California","Historic mercury-bearing districts.","Cinnabar"]]},
+ U:{summary:"Uranium occurs in sandstone-hosted deposits, unconformity-related deposits and granitic or volcanic rocks.",places:[["North America","Canada — Athabasca Basin","High-grade uranium-bearing geological systems.","Uraninite and related minerals"],["Oceania","Australia — Olympic Dam and other districts","Uranium occurs with copper and other metals in large mineral systems.","Uranium oxides"],["Africa","Namibia","Uranium-bearing alaskite and sedimentary deposits.","Uranium minerals"],["Asia","Kazakhstan","Large sandstone-hosted uranium districts.","Uranium minerals"]]},
+ Th:{summary:"Thorium occurs in monazite and other accessory minerals in igneous rocks and heavy-mineral sands.",places:[["Asia","India — Kerala and Tamil Nadu coasts","Monazite-bearing beach sands.","Monazite"],["Oceania","Australia","Monazite-bearing mineral sands.","Monazite"],["North America","United States","Thorium occurs in several rare-earth and heavy-mineral deposits.","Monazite and thorite"]]},
+ Pt:{summary:"Platinum-group elements are concentrated in layered mafic intrusions and some nickel-copper sulfide deposits.",places:[["Africa","South Africa — Bushveld Complex","A major platinum-group metal-bearing igneous complex.","Platinum-group minerals"],["Africa","Zimbabwe — Great Dyke","Layered igneous rocks host platinum-group minerals.","PGM ores"],["North America","Canada — Sudbury region","Platinum-group metals occur with nickel-copper ores.","Sulfide ores"]]},
+ He3:{summary:"Helium-3 is extremely rare on Earth; it occurs in trace amounts in natural helium and is also present in the solar wind implanted in lunar surface material.",places:[["Oceans & atmosphere","Earth — trace natural helium","A very small isotope fraction within terrestrial helium.","Helium isotope"],["Worldwide","Moon — surface regolith","Solar-wind particles are implanted in lunar soil; this is not an Earth deposit.","Solar-wind implanted isotope"]]}
+};
+function occurrenceDataFor(e){
+ if(elementOccurrence[e.symbol])return elementOccurrence[e.symbol];
+ if(e.number>92)return {summary:e.name+" is a synthetic transuranium element. It is made in specialized research facilities and has no known naturally occurring mineral deposit of practical significance.",places:[["Worldwide","Specialized nuclear research facilities","Produced atom-by-atom in laboratories; not found as a mineable natural deposit.","Artificially produced"]]};
+ if(["La","Ce","Pr","Nd","Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb","Lu","Sc","Y"].includes(e.symbol))return {summary:e.name+" is a rare-earth or related element. It occurs dispersed in minerals such as monazite, bastnäsite, xenotime and other accessory minerals, rather than as native metal.",places:[["Asia","China","Rare-earth-bearing mineral deposits occur in several geological settings.","Monazite, bastnäsite or related minerals"],["Oceania","Australia","Rare-earth minerals occur in carbonatite and mineral-sand deposits.","Rare-earth minerals"],["North America","United States and Canada","Rare-earth elements occur in selected carbonatite, alkaline-rock and placer deposits.","Rare-earth minerals"]]};
+ return {summary:e.name+" occurs naturally in the Earth's crust, commonly combined in minerals rather than as a pure element. Its exact distribution depends on local rock types and geological history.",places:[["Worldwide","Earth's crust","Occurs in trace or accessory minerals; concentrations vary greatly between rock types.","Mineral-bound occurrence"],["Worldwide","Soils, rocks and sediments","Weathering and geological processes redistribute small amounts through the environment.","Trace occurrence"]]};
+}
+function filterOccurrenceElements(){
+ const q=document.getElementById("occurrenceSearch").value.toLowerCase();
+ const select=document.getElementById("occurrenceElement");
+ const previous=select.value;
+ const matches=elements.filter(e=>(e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q)));
+ select.innerHTML=matches.map(e=>'<option value="'+e.symbol+'">'+e.name+' ('+e.symbol+')</option>').join("");
+ if(matches.some(e=>e.symbol===previous))select.value=previous;
+ renderOccurrenceExplorer();
+}
+function renderOccurrenceExplorer(){
+ const select=document.getElementById("occurrenceElement");
+ if(!select.options.length)return;
+ const e=elementMap[select.value]||elements[0],data=occurrenceDataFor(e);
+ const region=document.getElementById("occurrenceRegion").value;
+ document.getElementById("occurrenceTitle").textContent=e.name+" ("+e.symbol+") — Element "+e.number;
+ document.getElementById("occurrenceSummary").textContent=data.summary;
+ const matches=data.places.filter(p=>region==="all"||p[0]===region);
+ document.getElementById("occurrenceLocations").innerHTML=matches.length?matches.map(p=>'<div class="world-location"><b>📍 '+escapeCatalogueText(p[1])+'</b><small>'+escapeCatalogueText(p[0])+'</small><p>'+escapeCatalogueText(p[2])+'</p><small>Occurrence / geological setting: '+escapeCatalogueText(p[3])+'</small></div>').join(""):'<p class="muted">No curated example for this region. Try “All world regions”.</p>';
+ document.getElementById("occurrenceFact").textContent="Showing "+matches.length+" example location"+(matches.length===1?"":"s")+" for "+e.name+". These examples describe geological occurrence, not current mine activity.";
+ document.querySelectorAll(".world-region").forEach(card=>card.classList.toggle("active",region!=="all"&&card.textContent.includes(region)));
+}
+function initialiseOccurrenceExplorer(){
+ const select=document.getElementById("occurrenceElement");
+ select.innerHTML=elements.map(e=>'<option value="'+e.symbol+'">'+e.name+' ('+e.symbol+')</option>').join("");
+ select.value="Fe";
+ renderOccurrenceExplorer();
+}
+
+initialiseOccurrenceExplorer();
 buildPeriodic();
 renderElements("labElements","searchLab","filterLab");
 
