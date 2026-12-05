@@ -685,6 +685,22 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
 <style>
 /* ELEMENT_COMPARE_STUDIO_V1 — isolated new feature */
 .element-compare-panel{margin-top:18px;border:1px solid rgba(84,229,223,.32);background:linear-gradient(145deg,rgba(16,43,65,.92),rgba(9,25,44,.94))}.element-compare-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;margin:16px 0}.element-compare-controls label{display:block;color:#b8d8e7;font-size:12px;margin-bottom:6px}.element-compare-controls select{width:100%;min-height:43px}.element-compare-vs{color:#7fe9e1;font-weight:800;padding:12px 4px}.element-compare-results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.element-compare-card{padding:17px;border-radius:12px;border:1px solid rgba(130,205,226,.28);background:linear-gradient(145deg,rgba(34,75,96,.68),rgba(12,34,55,.86));min-width:0}.element-compare-symbol{font-size:42px;font-weight:800;color:#8ff4e9;text-shadow:0 0 18px rgba(84,229,223,.34)}.element-compare-stat{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(160,210,230,.12);font-size:13px}.element-compare-stat span{color:#a9c2d4}.element-compare-stat b{text-align:right;color:#eaf7ff}.element-compare-insight{margin-top:13px;padding:12px 14px;border-radius:9px;background:rgba(84,229,223,.08);border-left:3px solid #54e5df;color:#d8f7f5;line-height:1.55;font-size:13px}@media(max-width:620px){.element-compare-controls{grid-template-columns:1fr 1fr}.element-compare-vs{display:none}.element-compare-results{grid-template-columns:1fr}}
+
+/* DISCOVERY_DECK_V1 */
+.discovery-deck{margin-top:18px;border:1px solid rgba(84,229,223,.3);background:linear-gradient(135deg,rgba(18,43,67,.96),rgba(10,25,46,.96));}
+.discovery-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
+.discovery-spotlight{padding:20px;border-radius:14px;border:1px solid rgba(84,229,223,.3);background:radial-gradient(circle at 80% 20%,rgba(84,229,223,.15),transparent 36%),rgba(9,27,47,.85)}
+.discovery-symbol{font-size:56px;font-weight:850;color:#a5fff5;text-shadow:0 0 25px rgba(84,229,223,.4);line-height:1.2}
+.discovery-chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.discovery-chip{font-size:11px;padding:5px 9px;border:1px solid rgba(130,220,230,.28);border-radius:999px;color:#c8edf3;background:rgba(84,229,223,.07)}
+.discovery-side{padding:16px;border-radius:14px;background:rgba(4,16,31,.45);border:1px solid rgba(130,205,226,.18)}
+.discovery-favs{display:flex;gap:7px;flex-wrap:wrap;max-height:150px;overflow:auto}
+.discovery-fav{border:1px solid rgba(84,229,223,.28);background:rgba(84,229,223,.08);color:#d9fbff;border-radius:999px;padding:7px 10px;cursor:pointer}
+.discovery-fav:hover{transform:translateY(-2px);background:rgba(84,229,223,.18)}
+.discovery-status{font-size:12px;color:#9de9df;min-height:18px;margin-top:8px}
+@media(max-width:650px){.discovery-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.discovery-spotlight{animation:discoveryIn .45s ease both}@keyframes discoveryIn{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+
 </style>
 </head>
 
@@ -3237,5 +3253,57 @@ highlightBondingElements();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<script>
+/* DISCOVERY_DECK_V1 — a new random-element discovery and favourites feature */
+(function(){
+ function init(){
+  if(typeof elements==="undefined" || typeof category!=="function" || typeof descriptions==="undefined")return;
+  const anchor=document.getElementById("elementCompareStudio")||document.getElementById("tableInfo");
+  if(!anchor||document.getElementById("elementDiscoveryDeck"))return;
+  const panel=document.createElement("section");
+  panel.id="elementDiscoveryDeck";panel.className="panel discovery-deck";
+  panel.innerHTML='<div><p style="letter-spacing:1.5px;color:#91eee7;font-size:11px;margin-bottom:4px">EXPLORE SOMETHING UNEXPECTED</p><h2 style="margin:0 0 6px">✨ Element Discovery Deck</h2><p class="muted">Draw a random element, discover its place in chemistry, and save favourites for later.</p></div><div class="discovery-grid"><div class="discovery-spotlight"><div id="discoverySymbol" class="discovery-symbol">?</div><h3 id="discoveryName">Ready to explore?</h3><div id="discoveryChips" class="discovery-chips"></div><button type="button" id="drawDiscovery">🎲 Discover an element</button> <button type="button" id="saveDiscovery" class="secondary" disabled>☆ Save favourite</button><div id="discoveryStatus" class="discovery-status" aria-live="polite"></div></div><aside class="discovery-side"><h3>★ My favourites</h3><p class="muted" style="font-size:13px">Saved in this browser so you can revisit them.</p><div id="discoveryFavourites" class="discovery-favs"></div><button type="button" id="clearDiscovery" class="secondary" style="margin-top:12px">Clear favourites</button></aside></div>';
+  anchor.insertAdjacentElement("afterend",panel);
+  const $=id=>document.getElementById(id),key="periodicLabDiscoveryFavourites";
+  let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch(e){saved=[];}
+  let current=null;
+  const family=e=>descriptions[category(e.number)]||"Element";
+  const period=n=>n<=2?1:n<=10?2:n<=18?3:n<=36?4:n<=54?5:n<=86?6:7;
+  function render(){
+   $("discoveryFavourites").innerHTML="";
+   saved.map(s=>elements.find(e=>e.symbol===s)).filter(Boolean).forEach(e=>{
+    const b=document.createElement("button");b.className="discovery-fav";b.type="button";b.textContent=e.symbol+" · "+e.name;
+    b.addEventListener("click",()=>show(e,"Opened "+e.name+" from favourites."));$("discoveryFavourites").appendChild(b);
+   });
+   if(!$("discoveryFavourites").children.length)$("discoveryFavourites").innerHTML='<span class="muted" style="font-size:12px">No favourites saved yet.</span>';
+  }
+  function show(e,message){
+   current=e;$("discoverySymbol").textContent=e.symbol;$("discoveryName").textContent=e.name;
+   $("discoveryChips").innerHTML='<span class="discovery-chip">Atomic no. '+e.number+'</span><span class="discovery-chip">'+family(e)+'</span><span class="discovery-chip">Period '+period(e.number)+'</span>';
+   $("saveDiscovery").disabled=false;$("saveDiscovery").textContent=saved.includes(e.symbol)?"★ Saved — remove":"☆ Save favourite";
+   $("discoveryStatus").textContent=message||"Explore this element in the periodic table.";
+  }
+  $("drawDiscovery").addEventListener("click",()=>{
+   let e=elements[Math.floor(Math.random()*elements.length)];
+   if(current&&elements.length>1&&e.symbol===current.symbol)e=elements[(elements.indexOf(e)+1)%elements.length];
+   show(e,"A new element discovery! What else can you find?");
+  });
+  $("saveDiscovery").addEventListener("click",()=>{
+   if(!current)return;
+   saved=saved.includes(current.symbol)?saved.filter(s=>s!==current.symbol):saved.concat(current.symbol);
+   try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}
+   render();show(current,saved.includes(current.symbol)?"Added to your favourites.":"Removed from your favourites.");
+  });
+  $("clearDiscovery").addEventListener("click",()=>{
+   saved=[];try{localStorage.removeItem(key);}catch(e){}render();$("discoveryStatus").textContent="Favourites cleared.";
+   if(current)$("saveDiscovery").textContent="☆ Save favourite";
+  });
+  render();show(elements.find(e=>e.symbol==="H")||elements[0],"Your discovery deck is ready.");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
 </body>
 </html>
