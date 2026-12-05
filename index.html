@@ -797,8 +797,7 @@ function createCard(e) {
 
 function buildPeriodic() {
  const main=document.getElementById("mainElements");
- main.style.gridTemplateRows="repeat(7,58px)";
- main.innerHTML="";
+ main.style.gridTemplateRows="repeat(7,58px)"; main.innerHTML="";
 
  positions.forEach(([symbol,row,col])=>{
   const e=elementMap[symbol];
@@ -998,6 +997,106 @@ const reactions = {
   "As+Ga":{"name":"Gallium arsenide","formula":"GaAs","equation":"Reference entry only — no preparation or mixing procedure is represented for GaAs.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Gallium arsenide is a documented binary compound with formula GaAs. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in high-frequency electronics and optoelectronics; arsenic compounds are toxic.","fact":"GaAs is the conventional formula for Gallium arsenide."},
   "In+P":{"name":"Indium phosphide","formula":"InP","equation":"Reference entry only — no preparation or mixing procedure is represented for InP.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Indium phosphide is a documented binary compound with formula InP. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in photonics and high-speed electronics.","fact":"InP is the conventional formula for Indium phosphide."},
   "Ga+N":{"name":"Gallium nitride","formula":"GaN","equation":"Reference entry only — no preparation or mixing procedure is represented for GaN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Gallium nitride is a documented binary compound with formula GaN. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in LEDs and power electronics.","fact":"GaN is the conventional formula for Gallium nitride."},
+  "Se+Zn":{"name":"Zinc selenide","formula":"ZnSe","equation":"Reference entry only — no preparation or mixing procedure is represented for ZnSe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Zinc selenide is a documented binary compound with formula ZnSe. Its properties depend on its crystal or molecular structure.","uses":"Used in infrared optical components and semiconductor research.","fact":"ZnSe is the conventional formula for Zinc selenide."},
+  "Cd+Te":{"name":"Cadmium telluride","formula":"CdTe","equation":"Reference entry only — no preparation or mixing procedure is represented for CdTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Cadmium telluride is a documented binary compound with formula CdTe. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in some thin-film solar technologies; cadmium compounds are toxic.","fact":"CdTe is the conventional formula for Cadmium telluride."},
+  "Hg+Te":{"name":"Mercury(II) telluride","formula":"HgTe","equation":"Reference entry only — no preparation or mixing procedure is represented for HgTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Mercury(II) telluride is a documented binary compound with formula HgTe. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor studied in infrared detectors and quantum materials.","fact":"HgTe is the conventional formula for Mercury(II) telluride."},
+  "Pb+Te":{"name":"Lead(II) telluride","formula":"PbTe","equation":"Reference entry only — no preparation or mixing procedure is represented for PbTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lead(II) telluride is a documented binary compound with formula PbTe. Its properties depend on its crystal or molecular structure.","uses":"A thermoelectric semiconductor used in specialised energy-conversion research; lead compounds are toxic.","fact":"PbTe is the conventional formula for Lead(II) telluride."},
+  "Fe+Se":{"name":"Iron(II) selenide","formula":"FeSe","equation":"Reference entry only — no preparation or mixing procedure is represented for FeSe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Iron(II) selenide is a documented binary compound with formula FeSe. Its properties depend on its crystal or molecular structure.","uses":"A material studied for superconductivity and solid-state physics.","fact":"FeSe is the conventional formula for Iron(II) selenide."},
+  "Fe+Te":{"name":"Iron(II) telluride","formula":"FeTe","equation":"Reference entry only — no preparation or mixing procedure is represented for FeTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Iron(II) telluride is a documented binary compound with formula FeTe. Its properties depend on its crystal or molecular structure.","uses":"Studied in magnetic materials and iron-based superconductor research.","fact":"FeTe is the conventional formula for Iron(II) telluride."},
+  "Cu+Se":{"name":"Copper(I) selenide","formula":"Cu₂Se","equation":"Reference entry only — no preparation or mixing procedure is represented for Cu₂Se.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Copper(I) selenide is a documented binary compound with formula Cu₂Se. Its properties depend on its crystal or molecular structure.","uses":"Studied in thermoelectric materials and semiconductor research.","fact":"Cu₂Se is the conventional formula for Copper(I) selenide."},
+  "Cu+Te":{"name":"Copper(I) telluride","formula":"Cu₂Te","equation":"Reference entry only — no preparation or mixing procedure is represented for Cu₂Te.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Copper(I) telluride is a documented binary compound with formula Cu₂Te. Its properties depend on its crystal or molecular structure.","uses":"Studied in semiconductor and thermoelectric materials research.","fact":"Cu₂Te is the conventional formula for Copper(I) telluride."},
+  "Cr+N":{"name":"Chromium nitride","formula":"CrN","equation":"Reference entry only — no preparation or mixing procedure is represented for CrN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Chromium nitride is a documented binary compound with formula CrN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard protective coatings and wear-resistant materials.","fact":"CrN is the conventional formula for Chromium nitride."},
+  "N+Ti":{"name":"Titanium nitride","formula":"TiN","equation":"Reference entry only — no preparation or mixing procedure is represented for TiN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Titanium nitride is a documented binary compound with formula TiN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard coatings, tools and decorative engineering finishes.","fact":"TiN is the conventional formula for Titanium nitride."},
+  "N+Zr":{"name":"Zirconium nitride","formula":"ZrN","equation":"Reference entry only — no preparation or mixing procedure is represented for ZrN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Zirconium nitride is a documented binary compound with formula ZrN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard coatings and specialised ceramic materials.","fact":"ZrN is the conventional formula for Zirconium nitride."},
+  "C+W":{"name":"Tungsten carbide","formula":"WC","equation":"Reference entry only — no preparation or mixing procedure is represented for WC.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Tungsten carbide is a documented binary compound with formula WC. Its properties depend on its crystal or molecular structure.","uses":"Used in cutting tools, wear-resistant components and hard-metal composites.","fact":"WC is the conventional formula for Tungsten carbide."},
+  "C+Ta":{"name":"Tantalum carbide","formula":"TaC","equation":"Reference entry only — no preparation or mixing procedure is represented for TaC.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Tantalum carbide is a documented binary compound with formula TaC. Its properties depend on its crystal or molecular structure.","uses":"A high-temperature ceramic studied for extreme-environment materials.","fact":"TaC is the conventional formula for Tantalum carbide."},
+  "B+C":{"name":"Boron carbide","formula":"B₄C","equation":"Reference entry only — no preparation or mixing procedure is represented for B₄C.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Boron carbide is a documented binary compound with formula B₄C. Its properties depend on its crystal or molecular structure.","uses":"A very hard ceramic used in abrasives and protective materials.","fact":"B₄C is the conventional formula for Boron carbide."},
+  "S+Si":{"name":"Silicon disulfide","formula":"SiS₂","equation":"Reference entry only — no preparation or mixing procedure is represented for SiS₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Silicon disulfide is a documented binary compound with formula SiS₂. Its properties depend on its crystal or molecular structure.","uses":"A documented silicon sulfide studied in inorganic and glass-related chemistry.","fact":"SiS₂ is the conventional formula for Silicon disulfide."},
+  "F+Si":{"name":"Silicon tetrafluoride","formula":"SiF₄","equation":"Reference entry only — no preparation or mixing procedure is represented for SiF₄.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Silicon tetrafluoride is a documented binary compound with formula SiF₄. Its properties depend on its crystal or molecular structure.","uses":"A silicon halide studied in semiconductor and inorganic-process chemistry.","fact":"SiF₄ is the conventional formula for Silicon tetrafluoride."},
+  "Li+N":{"name":"Lithium nitride","formula":"Li₃N","equation":"6Li + N₂ → 2Li₃N","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Lithium nitride is a binary compound represented by the formula Li₃N. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula Li₃N gives the atom ratio represented for Lithium nitride."},
+  "Ca+H":{"name":"Calcium hydride","formula":"CaH₂","equation":"Ca + H₂ → CaH₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Calcium hydride is a binary compound represented by the formula CaH₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula CaH₂ gives the atom ratio represented for Calcium hydride."},
+  "Li+H":{"name":"Lithium hydride","formula":"LiH","equation":"2Li + H₂ → 2LiH","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Lithium hydride is a binary compound represented by the formula LiH. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula LiH gives the atom ratio represented for Lithium hydride."},
+  "Mg+H":{"name":"Magnesium hydride","formula":"MgH₂","equation":"Mg + H₂ → MgH₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Magnesium hydride is a binary compound represented by the formula MgH₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula MgH₂ gives the atom ratio represented for Magnesium hydride."},
+  "Na+H":{"name":"Sodium hydride","formula":"NaH","equation":"2Na + H₂ → 2NaH","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Sodium hydride is a binary compound represented by the formula NaH. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula NaH gives the atom ratio represented for Sodium hydride."},
+  "B+F":{"name":"Boron trifluoride","formula":"BF₃","equation":"2B + 3F₂ → 2BF₃","type":"Molecular compound","state":"Gas","appearance":"Gas at ordinary room conditions in this reference entry","properties":"Boron trifluoride is a binary compound represented by the formula BF₃. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula BF₃ gives the atom ratio represented for Boron trifluoride."},
+  "F+S":{"name":"Sulfur hexafluoride","formula":"SF₆","equation":"S + 3F₂ → SF₆","type":"Molecular compound","state":"Gas","appearance":"Gas at ordinary room conditions in this reference entry","properties":"Sulfur hexafluoride is a binary compound represented by the formula SF₆. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula SF₆ gives the atom ratio represented for Sulfur hexafluoride."},
+  "F+Xe":{"name":"Xenon difluoride","formula":"XeF₂","equation":"Xe + F₂ → XeF₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Xenon difluoride is a binary compound represented by the formula XeF₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula XeF₂ gives the atom ratio represented for Xenon difluoride."},
+  "C+Ca":{"name":"Calcium carbide","formula":"CaC₂","equation":"Ca + 2C → CaC₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Calcium carbide is a binary compound represented by the formula CaC₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula CaC₂ gives the atom ratio represented for Calcium carbide."},
+  "Al+C":{"name":"Aluminium carbide","formula":"Al₄C₃","equation":"4Al + 3C → Al₄C₃","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Aluminium carbide is a binary compound represented by the formula Al₄C₃. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula Al₄C₃ gives the atom ratio represented for Aluminium carbide."},
+  "C+Ti":{"name":"Titanium carbide","formula":"TiC","equation":"Ti + C → TiC","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Titanium carbide is a binary compound represented by the formula TiC. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula TiC gives the atom ratio represented for Titanium carbide."},
+  "C+Zr":{"name":"Zirconium carbide","formula":"ZrC","equation":"Zr + C → ZrC","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Zirconium carbide is a binary compound represented by the formula ZrC. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula ZrC gives the atom ratio represented for Zirconium carbide."}
+};
+
+
+// Additional curated reaction models. These are screen-only educational
+// representations; they are not instructions for carrying out experiments.
+const extraReactionData = [
+ ["H+N","Ammonia","NH₃","N₂ + 3H₂ → 2NH₃","Molecular compound","Gas","Ammonia is used industrially to make fertilisers and is an important nitrogen-containing feedstock."],
+ ["Br+H","Hydrogen bromide","HBr","H₂ + Br₂ → 2HBr","Molecular compound","Gas","Hydrogen bromide is used in specialised chemical manufacturing and laboratory research; it is corrosive and hazardous."],
+ ["H+I","Hydrogen iodide","HI","H₂ + I₂ → 2HI","Molecular compound","Gas","Hydrogen iodide is used in specialist chemical synthesis and research; it is corrosive and hazardous."],
+ ["F+H","Hydrogen fluoride","HF","H₂ + F₂ → 2HF","Molecular compound","Gas","Hydrogen fluoride is used in specialised industrial chemistry, including fluorine-containing material production; it is extremely hazardous."],
+ ["Na+S","Sodium sulfide","Na₂S","2Na + S → Na₂S","Ionic compound","Solid","Used in some leather-processing, paper-making and chemical-manufacturing processes. It can release toxic gas if mishandled."],
+ ["K+S","Potassium sulfide","K₂S","2K + S → K₂S","Ionic compound","Solid","Used mainly in specialised chemical synthesis and research; it is not a household material."],
+ ["F+Na","Sodium fluoride","NaF","2Na + F₂ → 2NaF","Ionic compound","Solid","Used in carefully controlled amounts in some dental products to help prevent tooth decay."],
+ ["Ca+F","Calcium fluoride","CaF₂","Ca + F₂ → CaF₂","Ionic compound","Solid","Occurs naturally as fluorite and is used in optics and as a flux in metal processing."],
+ ["Al+F","Aluminium fluoride","AlF₃","2Al + 3F₂ → 2AlF₃","Ionic compound","Solid","Used in aluminium production to help adjust the properties of the molten electrolyte."],
+ ["F+Li","Lithium fluoride","LiF","2Li + F₂ → 2LiF","Ionic compound","Solid","Used in specialised optical materials and some radiation-detection and nuclear applications."],
+ ["Ba+Cl","Barium chloride","BaCl₂","Ba + Cl₂ → BaCl₂","Ionic compound","Solid","Used in specialised laboratory analysis and industrial processes; soluble barium salts are toxic."],
+ ["Br+Ca","Calcium bromide","CaBr₂","Ca + Br₂ → CaBr₂","Ionic compound","Solid","Used in some industrial brines and specialised drilling-fluid formulations."],
+ ["Al+Br","Aluminium bromide","AlBr₃","2Al + 3Br₂ → 2AlBr₃","Molecular compound","Solid","Used as a catalyst in selected organic-chemistry manufacturing and research."],
+ ["C+F","Carbon tetrafluoride","CF₄","C + 2F₂ → CF₄","Molecular compound","Gas","Used in semiconductor manufacturing and plasma processes; it is a very persistent greenhouse gas."],
+ ["C+Cl","Carbon tetrachloride","CCl₄","C + 2Cl₂ → CCl₄","Molecular compound","Liquid","Historically used as a solvent and in fire extinguishers; now heavily restricted because of toxicity and environmental harm."],
+ ["Cl+S","Disulfur dichloride","S₂Cl₂","2S + Cl₂ → S₂Cl₂","Molecular compound","Liquid","Used in some specialised rubber-processing and chemical-synthesis applications; corrosive and hazardous."],
+ ["Cl+Fe","Iron(III) chloride","FeCl₃","2Fe + 3Cl₂ → 2FeCl₃","Ionic compound","Solid","Used in drinking-water and wastewater treatment as a coagulant, and in printed-circuit-board etching."],
+ ["Cl+Zn","Zinc chloride","ZnCl₂","Zn + Cl₂ → ZnCl₂","Ionic compound","Solid","Used in selected soldering fluxes, batteries and chemical manufacturing; corrosive."],
+ ["Ag+I","Silver iodide","AgI","2Ag + I₂ → 2AgI","Ionic compound","Solid","Used in photographic materials and in specialised cloud-seeding research." ]
+];
+
+for (const [key,name,formula,equation,type,state,uses] of extraReactionData) {
+ const appearance = state === "Gas" ? "Colourless gas in this simplified model" : state === "Liquid" ? "Liquid in this simplified model" : "Solid in this simplified model";
+ reactions[key] = {name,formula,equation,type,state,appearance,
+  properties:`${name} (${formula}) is a ${type.toLowerCase()}. Its physical and chemical behaviour depends on its bonding and structure.`,
+  uses, fact:`${formula} is the chemical formula shown for ${name}.`};
+}
+
+// Replace vague placeholder uses with real-world examples where established.
+const practicalUses = {
+ "H₂O":"Water is used for drinking, cooking, washing, irrigation, cooling machinery, generating steam for electricity and as a solvent in countless processes.",
+ "CO₂":"Carbon dioxide is used to carbonate drinks, in some fire extinguishers, as dry ice for cooling, and to enrich greenhouse atmospheres for plant growth.",
+ "MgO":"Magnesium oxide is used in heat-resistant furnace linings, some antacid products and as an insulating material in heating elements.",
+ "Fe₂O₃":"Iron(III) oxide is an important iron ore (hematite), and is used in pigments and polishing compounds.",
+ "CuO":"Copper(II) oxide is used in ceramics and glass pigments, and in some catalysts and materials research.",
+ "CaO":"Calcium oxide (quicklime) is used in cement and steel production, soil treatment and water-treatment processes.",
+ "Al₂O₃":"Aluminium oxide is used as an abrasive, in sandpaper and grinding tools, in ceramics, and as the source material for aluminium production.",
+ "ZnO":"Zinc oxide is used in some sunscreens, skin-protective creams, rubber manufacture, paints and ceramics.",
+ "SiO₂":"Silicon dioxide is the main component of many types of glass and is used in concrete, ceramics and electronic materials.",
+ "SO₂":"Sulfur dioxide is used as a preservative in some foods and drinks, and in the manufacture of sulfuric acid; it is also an air pollutant.",
+ "P₄O₁₀":"Phosphorus pentoxide is used as a powerful drying agent in specialised chemical processes and to manufacture phosphoric acid.",
+ "NO":"Nitrogen monoxide is used in controlled medical settings and scientific research; it is also formed naturally in the atmosphere and in the body.",
+ "SnO₂":"Tin(IV) oxide is used in gas-sensing devices, ceramic glazes and transparent conductive coatings.",
+ "MnO₂":"Manganese dioxide is used in common alkaline and zinc-carbon batteries, glassmaking and as a catalyst.",
+ "TiO₂":"Titanium dioxide is widely used as a white pigment in paints, plastics and paper, and in some sunscreens.",
+ "NaCl":"Sodium chloride is table salt: it is used to season and preserve food, prepare saline solutions, and manufacture chlorine and sodium hydroxide.",
+ "KCl":"Potassium chloride is used in fertilisers, some salt substitutes and selected medical electrolyte preparations under professional guidance.",
+ "MgCl₂":"Magnesium chloride is used for dust control, de-icing, and as a source of magnesium in several industrial processes.",
+ "CaCl₂":"Calcium chloride is used for road de-icing, moisture control, concrete applications and as a firming agent in some foods.",
+ "AgCl":"Silver chloride is light-sensitive and has been used in photographic materials and reference electrodes.",
+ "HCl":"Hydrogen chloride dissolved in water forms hydrochloric acid, used in metal cleaning, pH control and chemical manufacturing.",
+ "CH₄":"Methane is the main component of natural gas and is used as a fuel and as a starting material for making hydrogen and chemicals.",
+ "SiC":"Silicon carbide is used in tough abrasives, high-temperature ceramics, and power-electronic components.",
+ "BN":"Boron nitride is used in high-temperature lubricants, insulating ceramics and heat-management materials.",
+ "AlN":"Aluminium nitride is used in electronic substrates and components that need to conduct heat while remaining electrically insulating.",
+ "Si₃N₄":"Silicon nitride is used in high-strength engineering ceramics, bearings and some engine components.",
+ "ZnS":"Zinc sulfide is used in phosphorescent materials, infrared optical components and specialised pigments.",
+ "PbS":"Lead(II) sulfide is a naturally occurring lead ore (galena) and has been used in infrared detectors; lead compounds are toxic.",
+ "Ag₂S":"Silver sulfide is the dark tarnish that forms on silver objects and is studied in solid-state materials research."
+};
+for (const product of Object.values(reactions)) {
+ if (practicalUses[product.formula]) product.uses = practicalUses[product.formula];
+}
+
+// Expanded microscope-use notes. Specific entries describe established applications;
+// family notes are deliberately qualified and are not claims that every member is used identically.
 const expandedUses = {
  "CS₂":"Historically used as an industrial solvent and in the manufacture of viscose rayon and cellophane. It is highly toxic and flammable, so this is a historical/industrial reference, not a handling suggestion.",
  "FeS":"Iron sulfide minerals are studied in geology and mineral processing; some forms are investigated in materials and energy research.",
@@ -1497,8 +1596,7 @@ const physicalAppearanceByFormula = {
  "Mn₂O₃":{state:"Solid",appearance:"Brown to black solid."},
  "Mn₃O₄":{state:"Solid",appearance:"Brown to dark brown crystalline powder."},
  "CrO₃":{state:"Solid",appearance:"Dark red to orange-red crystalline solid."},
- "RuO₂":{state:"Solid",appearance:"Dark blue-black crystalline powder."},
- "OsO₄":{state:"Solid",appearance:"Colourless to pale yellow volatile crystals at room temperature."},
+ "RuO₂":{state:"Solid",appearance:"Dark blue-black crystalline powder."}, "OsO₄":{state:"Solid",appearance:"Colourless to pale yellow volatile crystals at room temperature."},
  "IrO₂":{state:"Solid",appearance:"Dark blue-black to black powder."},
  "PtO":{state:"Solid",appearance:"Dark brown to black solid."},
  "PdO":{state:"Solid",appearance:"Black to dark brown powder."},
@@ -1997,3 +2095,78 @@ function loadQuestion() {
  document.getElementById("nextQuestion").disabled=true;
 
  answered=false;
+
+ document.getElementById("options").innerHTML=
+ q.options.map((option,i)=>`
+ <button class="quiz-option" onclick="answerQuestion(${i},this)">
+ ${option}
+ </button>
+ `).join("");
+
+ document.getElementById("score").innerText=score;
+}
+
+function answerQuestion(choice,button) {
+ if(answered) return;
+ answered=true;
+
+ const q=questions[questionIndex];
+ const buttons=document.querySelectorAll(".quiz-option");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.answer) b.classList.add("correct");
+ });
+
+ if(choice===q.answer) {
+  score+=10;
+  document.getElementById("quizFeedback").innerHTML=
+   "✓ Correct! +10 points<br>"+q.fact;
+ } else {
+  button.classList.add("wrong");
+  document.getElementById("quizFeedback").innerHTML=
+   "Not quite! Correct answer: "+q.options[q.answer]+
+   "<br>"+q.fact;
+ }
+
+ document.getElementById("score").innerText=score;
+ document.getElementById("nextQuestion").disabled=false;
+}
+
+function nextQuestion() {
+ if(!answered) return;
+
+ questionIndex++;
+
+ if(questionIndex>=questions.length) {
+  document.getElementById("question").innerText=
+   "🏆 QUIZ COMPLETED!";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("quizFeedback").innerHTML=
+   `Your final score: ${score}/${questions.length*10}<br>
+   ${score>=80?"Excellent chemistry knowledge!":score>=50?"Good work! Keep learning.":"Keep practising. You can do it!"}`;
+
+  document.getElementById("quizProgress").innerText="Challenge completed";
+  document.getElementById("nextQuestion").disabled=true;
+  return;
+ }
+
+ loadQuestion();
+}
+
+function restartQuiz() {
+ questionIndex=0;
+ score=0;
+ loadQuestion();
+}
+
+loadQuestion();
+window.labReady=true;
+updateReactionCount();
+updateBeaker();
+highlightBondingElements();
+
+</script>
+
+</body>
+</html>
