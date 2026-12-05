@@ -754,6 +754,7 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
  <button onclick="showPage('quiz',this)">🧠 Quiz Room</button>
  <button onclick="showPage('world',this)">🌍 Element Atlas</button>
  <button onclick="showPage('table',this)">⚛ Periodic Table</button>
+ <button onclick="showPage('detective',this)">🕵️ Element Detective</button>
 </nav>
 
 <main>
@@ -1031,6 +1032,10 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
   </button>
  </div>
 
+</section>
+
+<section id="detective" class="page">
+ <div id="detectiveFeatureMount"></div>
 </section>
 
 </main>
@@ -3282,65 +3287,7 @@ highlightBondingElements();
 })();
 </script>
 
-<script>
-/* DISCOVERY_DECK_V1 — a new random-element discovery and favourites feature */
-(function(){
- function init(){
-  if(typeof elements==="undefined" || typeof category!=="function" || typeof descriptions==="undefined")return;
-  const anchor=document.getElementById("elementCompareStudio")||document.getElementById("tableInfo");
-  if(!anchor||document.getElementById("elementDiscoveryDeck"))return;
-  const panel=document.createElement("section");
-  panel.id="elementDiscoveryDeck";panel.className="panel discovery-deck";
-  panel.innerHTML='<div><p style="letter-spacing:1.5px;color:#91eee7;font-size:11px;margin-bottom:4px">EXPLORE SOMETHING UNEXPECTED</p><h2 style="margin:0 0 6px">✨ Element Discovery Deck</h2><p class="muted">Draw a random element, discover its place in chemistry, and save favourites for later.</p></div><div class="discovery-grid"><div class="discovery-spotlight"><div id="discoverySymbol" class="discovery-symbol">?</div><h3 id="discoveryName">Ready to explore?</h3><div id="discoveryChips" class="discovery-chips"></div><button type="button" id="drawDiscovery">🎲 Discover an element</button> <button type="button" id="saveDiscovery" class="secondary" disabled>☆ Save favourite</button><div id="discoveryStatus" class="discovery-status" aria-live="polite"></div><div class="discovery-progress-wrap"><div class="discovery-progress-label"><b>🧭 Elements discovered</b><strong id="discoveryProgressCount">0 / 118</strong></div><div class="discovery-progress-track"><span id="discoveryProgressBar"></span></div><small id="discoveryProgressText">Draw an element to begin your collection.</small></div></div><aside class="discovery-side"><h3>★ My favourites</h3><p class="muted" style="font-size:13px">Saved in this browser so you can revisit them.</p><div id="discoveryFavourites" class="discovery-favs"></div><button type="button" id="clearDiscovery" class="secondary" style="margin-top:12px">Clear favourites</button></aside></div>';
-  anchor.insertAdjacentElement("afterend",panel);
-  const $=id=>document.getElementById(id),key="periodicLabDiscoveryFavourites",progressKey="periodicLabElementPassportV1";
-  let discovered=[];try{const v=JSON.parse(localStorage.getItem(progressKey)||"[]");if(Array.isArray(v))discovered=v;}catch(e){}
-  let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(saved))saved=[];}catch(e){saved=[];}
-  let current=null;
-  const family=e=>descriptions[category(e.number)]||"Element";
-  const period=n=>n<=2?1:n<=10?2:n<=18?3:n<=36?4:n<=54?5:n<=86?6:7;
-  function renderProgress(){
-   const count=Math.min(discovered.length,elements.length),pct=Math.round(count/elements.length*100);
-   if($("discoveryProgressCount"))$("discoveryProgressCount").textContent=count+" / "+elements.length;
-   if($("discoveryProgressBar"))$("discoveryProgressBar").style.width=pct+"%";
-   if($("discoveryProgressText"))$("discoveryProgressText").textContent=pct+"% explored · "+(elements.length-count)+" elements left to discover.";
-  }
-  function render(){
-   $("discoveryFavourites").innerHTML="";
-   saved.map(s=>elements.find(e=>e.symbol===s)).filter(Boolean).forEach(e=>{
-    const b=document.createElement("button");b.className="discovery-fav";b.type="button";b.textContent=e.symbol+" · "+e.name;
-    b.addEventListener("click",()=>show(e,"Opened "+e.name+" from favourites."));$("discoveryFavourites").appendChild(b);
-   });
-   if(!$("discoveryFavourites").children.length)$("discoveryFavourites").innerHTML='<span class="muted" style="font-size:12px">No favourites saved yet.</span>';
-   renderProgress();
-  }
-  function show(e,message){
-   current=e;
-   if(!discovered.includes(e.symbol)){discovered.push(e.symbol);try{localStorage.setItem(progressKey,JSON.stringify(discovered));}catch(err){}renderProgress();}$("discoverySymbol").textContent=e.symbol;$("discoveryName").textContent=e.name;
-   $("discoveryChips").innerHTML='<span class="discovery-chip">Atomic no. '+e.number+'</span><span class="discovery-chip">'+family(e)+'</span><span class="discovery-chip">Period '+period(e.number)+'</span>';
-   $("saveDiscovery").disabled=false;$("saveDiscovery").textContent=saved.includes(e.symbol)?"★ Saved — remove":"☆ Save favourite";
-   $("discoveryStatus").textContent=message||"Explore this element in the periodic table.";
-  }
-  $("drawDiscovery").addEventListener("click",()=>{
-   let e=elements[Math.floor(Math.random()*elements.length)];
-   if(current&&elements.length>1&&e.symbol===current.symbol)e=elements[(elements.indexOf(e)+1)%elements.length];
-   show(e,"A new element discovery! What else can you find?");
-  });
-  $("saveDiscovery").addEventListener("click",()=>{
-   if(!current)return;
-   saved=saved.includes(current.symbol)?saved.filter(s=>s!==current.symbol):saved.concat(current.symbol);
-   try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}
-   render();show(current,saved.includes(current.symbol)?"Added to your favourites.":"Removed from your favourites.");
-  });
-  $("clearDiscovery").addEventListener("click",()=>{
-   saved=[];try{localStorage.removeItem(key);}catch(e){}render();$("discoveryStatus").textContent="Favourites cleared.";
-   if(current)$("saveDiscovery").textContent="☆ Save favourite";
-  });
-  render();renderProgress();show(elements.find(e=>e.symbol==="H")||elements[0],"Your discovery deck is ready.");
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
+
 
 
 <script>
@@ -3349,10 +3296,11 @@ highlightBondingElements();
  function init(){
   if(typeof elements==="undefined"||typeof category!=="function"||typeof descriptions==="undefined")return;
   if(document.getElementById("elementDetective"))return;
-  const anchor=document.getElementById("elementDiscoveryDeck")||document.getElementById("elementCompareStudio")||document.getElementById("tableInfo");
+  const anchor=document.getElementById("detectiveFeatureMount");
   if(!anchor)return;
   const panel=document.createElement("section");panel.id="elementDetective";panel.className="panel detective-panel";
   panel.innerHTML='<div class="detective-top"><div><div class="detective-kicker">MINI GAME · CHEMISTRY KNOWLEDGE</div><h2 style="margin:5px 0">🕵️ Element Detective</h2><p class="muted" style="margin:0">Decode the clues and identify the mystery element.</p></div><div class="detective-stats"><span class="detective-stat">⭐ Score: <b id="detectiveScore">0</b></span><span class="detective-stat">🔥 Streak: <b id="detectiveStreak">0</b></span><span class="detective-stat">Round: <b id="detectiveRound">1</b></span></div></div><div class="detective-clue"><div class="detective-clue-label">YOUR MYSTERY CLUES</div><div class="detective-clue-text" id="detectiveClue">Loading your first mystery…</div><div id="detectiveHint" class="muted" style="font-size:12px;margin-top:8px"></div></div><div class="detective-options" id="detectiveOptions"></div><div class="detective-feedback" id="detectiveFeedback" aria-live="polite">Choose the element that matches the clues.</div><div class="detective-actions"><button type="button" id="detectiveHintBtn" class="secondary">💡 Reveal a hint</button><button type="button" id="detectiveNextBtn" disabled>Next mystery →</button><button type="button" id="detectiveRestartBtn" class="secondary">↻ Restart game</button></div>';
+  anchor.appendChild(panel);
   anchor.insertAdjacentElement("afterend",panel);
   const $=id=>document.getElementById(id);
   let score=0,streak=0,round=1,target=null,answered=false,hintUsed=false;
@@ -3397,75 +3345,7 @@ highlightBondingElements();
 </script>
 
 
-<script>
-/* ELEMENT_PASSPORT_V1_PATCH2 — initialize independently and place beside the periodic table */
-(function(){
- function init(){
-  if(document.getElementById("elementPassport"))return;
-  const anchor=document.getElementById("tableInfo");
-  if(!anchor)return;
-  let allElements=[];
-  try{if(typeof elements!=="undefined"&&Array.isArray(elements))allElements=elements.slice();}catch(e){}
-  if(!allElements.length){
-   allElements=Array.from(document.querySelectorAll("#mainElements .element, #extraElements .element")).map(card=>({
-    symbol:card.dataset.symbol||card.querySelector("strong")?.textContent?.trim(),
-    name:card.querySelector("small")?.textContent?.trim(),
-    number:Number(card.querySelector(".num")?.textContent)
-   })).filter(e=>e.symbol&&e.name&&Number.isFinite(e.number));
-  }
-  if(!allElements.length){console.warn("Element Passport: element cards were not available.");return;}
-  const style=document.createElement("style");
-  style.textContent=`
-   #elementPassport{position:relative;overflow:hidden;margin:18px 0;padding:20px;border:1px solid rgba(132,164,255,.35);border-radius:18px;background:radial-gradient(ellipse at 12% 0%,rgba(89,115,255,.2),transparent 48%),linear-gradient(135deg,#101d3b,#21143d);color:#f3f4ff}
-   #elementPassport .passport-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-   #elementPassport .passport-kicker{font-size:11px;letter-spacing:2px;color:#b7c4ff;font-weight:800}
-   #elementPassport .passport-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:16px;margin-top:16px}
-   #elementPassport .passport-main,#elementPassport .passport-side{padding:16px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08}
-   #elementPassport .passport-progress{height:9px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:12px 0}
-   #elementPassport .passport-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65e6d5,#9b8cff,#ff91c8);transition:width .35s}
-   #elementPassport .passport-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-   #elementPassport input,#elementPassport select{min-width:0;flex:1;padding:10px;border-radius:9px;border:1px solid #a9b8ff55;background:#101a35;color:white}
-   #elementPassport .passport-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:260px;overflow:auto}
-   #elementPassport .passport-stamp{border:1px solid #ffffff25;border-radius:10px;padding:9px;background:#ffffff08;text-align:left;color:inherit;cursor:pointer}
-   #elementPassport .passport-stamp:hover{border-color:#a99aff;transform:translateY(-2px)}
-   #elementPassport .passport-stamp.done{background:#3cc9a522;border-color:#65e6d588}
-   #elementPassport .passport-stamp b{display:block;font-size:19px;color:#c3ceff}
-   #elementPassport .passport-stamp small{display:block;opacity:.85}
-   #elementPassport .passport-badges{display:flex;gap:7px;flex-wrap:wrap}
-   #elementPassport .passport-badge{font-size:11px;padding:7px 9px;border-radius:30px;border:1px solid #ffffff30;opacity:.45}
-   #elementPassport .passport-badge.unlocked{opacity:1;color:#ffe5a3;border-color:#ffd37888;background:#ffd37815}
-   #elementPassport .passport-note{font-size:13px;opacity:.82;line-height:1.5}
-   @media(max-width:700px){#elementPassport .passport-layout{grid-template-columns:1fr}}
-  `;
-  document.head.appendChild(style);
-  const panel=document.createElement("section");panel.id="elementPassport";panel.className="element-passport";
-  panel.innerHTML='<div class="passport-head"><div><div class="passport-kicker">YOUR PERSONAL CHEMISTRY JOURNEY</div><h2 style="margin:5px 0">🪐 Element Explorer Passport</h2><p style="margin:0;opacity:.8">Collect element stamps, unlock milestones and track your discoveries.</p></div><div style="font-size:40px">📘</div></div><div class="passport-layout"><div class="passport-main"><b>Exploration progress</b><strong id="passportCount" style="float:right">0 / 118</strong><div class="passport-progress"><span id="passportBar"></span></div><div id="passportPercent" class="passport-note"></div><div class="passport-controls"><input id="passportSearch" type="search" placeholder="Search by element or symbol" aria-label="Search elements"><select id="passportFilter" aria-label="Filter stamps"><option value="all">All elements</option><option value="done">Collected</option><option value="todo">Not collected</option></select></div><div id="passportStamps" class="passport-stamps"></div></div><aside class="passport-side"><h3 style="margin-top:0">🏅 Milestone badges</h3><div id="passportBadges" class="passport-badges"></div><hr style="border-color:#ffffff25;margin:16px 0"><h3 style="margin:0 0 8px">✨ Next field mission</h3><p id="passportMission" class="passport-note">Pick an element to begin exploring.</p><button type="button" id="passportRandom">🎲 Pick my next element</button><button type="button" id="passportReset" class="secondary" style="margin:8px 0 0">Reset stamps</button><p id="passportStatus" class="passport-note" aria-live="polite"></p></aside></div>';
-  anchor.insertAdjacentElement("afterend",panel);
-  const $=id=>document.getElementById(id),key="periodicLabElementPassportV1";
-  let collected=[];try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(v))collected=v.filter(x=>allElements.some(e=>e.symbol===x));}catch(e){}
-  const milestones=[{n:1,t:"First Discovery"},{n:10,t:"Curious Chemist"},{n:25,t:"Lab Explorer"},{n:50,t:"Element Voyager"},{n:100,t:"Periodic Pro"},{n:allElements.length,t:"Full Collection"}];
-  function mission(e){$("passportMission").textContent="Explore "+e.name+" ("+e.symbol+"), atomic number "+e.number+". Find it in the periodic table and collect its stamp.";}
-  function render(){
-   const q=$("passportSearch").value.trim().toLowerCase(),filter=$("passportFilter").value;
-   $("passportCount").textContent=collected.length+" / "+allElements.length;
-   $("passportBar").style.width=(collected.length/allElements.length*100)+"%";
-   $("passportPercent").textContent=Math.round(collected.length/allElements.length*100)+"% complete · "+(allElements.length-collected.length)+" stamps left.";
-   $("passportBadges").innerHTML=milestones.map(m=>'<span class="passport-badge '+(collected.length>=m.n?'unlocked':'')+'">'+(collected.length>=m.n?'🏅 ':'🔒 ')+m.t+'</span>').join("");
-   $("passportStamps").innerHTML="";
-   allElements.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q))&&(filter==="all"||(filter==="done"?collected.includes(e.symbol):!collected.includes(e.symbol)))).forEach(e=>{
-    const done=collected.includes(e.symbol),b=document.createElement("button");b.type="button";b.className="passport-stamp"+(done?" done":"");b.innerHTML="<b>"+e.symbol+"</b><small>"+e.name+"</small><small>#"+e.number+" · "+(done?"Collected ✓":"Tap to collect")+"</small>";
-    b.addEventListener("click",()=>{if(!collected.includes(e.symbol)){collected.push(e.symbol);try{localStorage.setItem(key,JSON.stringify(collected));}catch(err){}$("passportStatus").textContent="Stamp collected: "+e.name+"!";}else{$("passportStatus").textContent=e.name+" is already collected.";}mission(e);render();});$("passportStamps").appendChild(b);
-   });
-   if(!$("passportStamps").children.length)$("passportStamps").textContent="No matching elements.";
-  }
-  $("passportSearch").addEventListener("input",render);$("passportFilter").addEventListener("change",render);
-  $("passportRandom").addEventListener("click",()=>{const pool=allElements.filter(e=>!collected.includes(e.symbol));const source=pool.length?pool:allElements;const e=source[Math.floor(Math.random()*source.length)];$("passportSearch").value="";$("passportFilter").value="all";mission(e);render();const b=Array.from($("passportStamps").children).find(x=>x.querySelector("b")?.textContent===e.symbol);if(b)b.scrollIntoView({behavior:"smooth",block:"nearest"});$("passportStatus").textContent="Your next expedition target: "+e.name+".";});
-  $("passportReset").addEventListener("click",()=>{if(!confirm("Reset all collected stamps on this device?"))return;collected=[];try{localStorage.removeItem(key);}catch(e){}render();$("passportStatus").textContent="Passport reset.";});
-  render();
- }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-})();
-</script>
+
 
 </body>
 </html>
