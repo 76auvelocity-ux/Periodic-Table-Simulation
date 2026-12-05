@@ -851,7 +851,48 @@ body > header,body > nav,body > main,body > footer {position:relative;z-index:1;
  .space-nebula,.space-stars,.space-galaxy,.space-dust,.space-shooting-stars::before,.space-shooting-stars::after {animation:none !important}
 }
 </style>
-</head>
+
+<style>
+/* SPACE_ATMOSPHERE_EFFECTS_V6 — aurora curtains, cosmic lens glow and drifting stardust */
+.space-scene::before,
+.space-scene::after {
+ content:"";position:absolute;inset:-22%;pointer-events:none;
+}
+.space-scene::before {
+ z-index:2;opacity:.42;mix-blend-mode:screen;filter:blur(30px);
+ background:
+  linear-gradient(112deg,transparent 27%,rgba(64,224,208,.025) 36%,rgba(83,194,255,.16) 42%,rgba(139,104,255,.10) 47%,transparent 56%),
+  linear-gradient(104deg,transparent 42%,rgba(76,235,208,.10) 49%,rgba(82,139,255,.12) 54%,transparent 63%),
+  radial-gradient(ellipse at 52% 48%,rgba(116,92,255,.08),transparent 53%);
+ transform:translate3d(-7%,2%,0) rotate(-7deg) scale(1.1);
+ animation:auroraCurtains 38s ease-in-out infinite alternate;
+}
+.space-scene::after {
+ z-index:3;opacity:.55;mix-blend-mode:screen;
+ background:
+  radial-gradient(2px 2px at 14% 24%,rgba(255,255,255,.9) 45%,transparent 70%),
+  radial-gradient(1.5px 1.5px at 68% 16%,rgba(183,230,255,.9) 45%,transparent 70%),
+  radial-gradient(2px 2px at 83% 67%,rgba(220,199,255,.85) 45%,transparent 70%),
+  radial-gradient(1.5px 1.5px at 37% 79%,rgba(255,255,255,.8) 45%,transparent 70%),
+  radial-gradient(ellipse at 50% 50%,transparent 35%,rgba(0,0,0,.23) 100%);
+ background-size:100% 100%;
+ animation:cosmicSparkle 9s ease-in-out infinite alternate;
+}
+@keyframes auroraCurtains {
+ 0%{transform:translate3d(-8%,3%,0) rotate(-8deg) scale(1.05);opacity:.22}
+ 50%{opacity:.48}
+ 100%{transform:translate3d(8%,-3%,0) rotate(5deg) scale(1.16);opacity:.34}
+}
+@keyframes cosmicSparkle {
+ 0%{opacity:.28;filter:brightness(.9)}
+ 50%{opacity:.62;filter:brightness(1.2)}
+ 100%{opacity:.38;filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce) {
+ .space-scene::before,.space-scene::after {animation:none !important}
+}
+</style>
+\n</head>
 
 <body>
 <div class="space-scene" aria-hidden="true">
