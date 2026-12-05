@@ -801,12 +801,64 @@ body > header,body > nav,body > main,body > footer {position:relative;z-index:1;
  .space-nebula,.space-stars,.space-shooting-stars::before,.space-shooting-stars::after {animation:none !important}
 }
 </style>
+
+<style>
+/* SPACE_COSMIC_MOTION_V5 — visible multi-depth star drift and richer nebula clouds */
+.space-scene {position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#101a3b 0%,#070e22 48%,#020611 100%);}
+.space-nebula {will-change:transform,opacity;mix-blend-mode:screen;filter:blur(62px) saturate(1.2) !important;opacity:.36 !important;}
+.space-nebula-one {
+ top:-32%;left:-24%;width:92vw;height:82vw;min-width:780px;min-height:680px;
+ background:radial-gradient(ellipse at 48% 48%,rgba(130,76,211,.62) 0%,rgba(91,69,180,.34) 27%,rgba(52,70,145,.14) 49%,transparent 72%) !important;
+ animation:cosmicCloudA 58s ease-in-out infinite alternate !important;
+}
+.space-nebula-two {
+ right:-28%;bottom:-42%;width:94vw;height:84vw;min-width:780px;min-height:680px;
+ background:radial-gradient(ellipse at 48% 45%,rgba(24,160,194,.48) 0%,rgba(42,105,178,.29) 31%,rgba(76,62,155,.13) 54%,transparent 73%) !important;
+ animation:cosmicCloudB 72s ease-in-out infinite alternate !important;
+}
+.space-nebula-three {
+ position:absolute;top:18%;left:27%;width:64vw;height:48vw;min-width:520px;min-height:400px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,rgba(207,77,159,.23),rgba(115,70,180,.16) 34%,rgba(70,86,158,.07) 56%,transparent 74%);
+ filter:blur(76px);mix-blend-mode:screen;opacity:.62;will-change:transform;
+ animation:cosmicCloudC 88s ease-in-out infinite alternate;
+}
+.space-nebula-four {
+ position:absolute;top:52%;left:-16%;width:58vw;height:46vw;min-width:470px;min-height:360px;border-radius:50%;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 50%,rgba(44,124,206,.27),rgba(48,83,172,.14) 38%,transparent 73%);
+ filter:blur(84px);mix-blend-mode:screen;opacity:.58;will-change:transform;
+ animation:cosmicCloudD 96s ease-in-out infinite alternate;
+}
+.space-galaxy {opacity:.5 !important;filter:blur(15px);animation:galaxyBreath 34s ease-in-out infinite alternate;}
+.space-dust {opacity:.7 !important;animation:dustDrift 110s linear infinite alternate;}
+.space-stars {inset:-55% !important;will-change:transform,opacity;}
+.space-stars-far {
+ opacity:.7 !important;background-size:257px 193px !important;
+ animation:starsFloatFar 78s linear infinite,starsTwinkle 5s ease-in-out infinite alternate !important;
+}
+.space-stars-near {
+ opacity:.78 !important;background-size:331px 277px !important;
+ animation:starsFloatNear 46s linear infinite,starsTwinkle 3.7s ease-in-out infinite alternate-reverse !important;
+}
+@keyframes starsFloatFar {from{transform:translate3d(0,0,0)}to{transform:translate3d(7%,-5%,0)}}
+@keyframes starsFloatNear {from{transform:translate3d(0,0,0)}to{transform:translate3d(-9%,7%,0)}}
+@keyframes cosmicCloudA {0%{transform:translate3d(-3%,0,0) rotate(-9deg) scale(.96)}100%{transform:translate3d(8%,7%,0) rotate(9deg) scale(1.12)}}
+@keyframes cosmicCloudB {0%{transform:translate3d(4%,3%,0) rotate(8deg) scale(1.05)}100%{transform:translate3d(-8%,-7%,0) rotate(-8deg) scale(.94)}}
+@keyframes cosmicCloudC {0%{transform:translate3d(-8%,5%,0) scale(.9)}100%{transform:translate3d(10%,-8%,0) scale(1.14)}}
+@keyframes cosmicCloudD {0%{transform:translate3d(5%,-7%,0) rotate(-8deg)}100%{transform:translate3d(-7%,9%,0) rotate(10deg)}}
+@keyframes galaxyBreath {from{transform:rotate(-27deg) scale(1.08);opacity:.28}to{transform:rotate(-20deg) scale(1.24);opacity:.55}}
+@keyframes dustDrift {from{transform:translate3d(-2%,1%,0)}to{transform:translate3d(3%,-2%,0)}}
+@media(prefers-reduced-motion:reduce) {
+ .space-nebula,.space-stars,.space-galaxy,.space-dust,.space-shooting-stars::before,.space-shooting-stars::after {animation:none !important}
+}
+</style>
 </head>
 
 <body>
 <div class="space-scene" aria-hidden="true">
  <div class="space-nebula space-nebula-one"></div>
  <div class="space-nebula space-nebula-two"></div>
+ <div class="space-nebula space-nebula-three"></div>
+ <div class="space-nebula space-nebula-four"></div>
  <div class="space-stars space-stars-far"></div>
  <div class="space-stars space-stars-near"></div>
  <div class="space-galaxy" aria-hidden="true"></div>
