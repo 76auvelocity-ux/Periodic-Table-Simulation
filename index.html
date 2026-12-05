@@ -448,11 +448,11 @@ footer {
 
 <nav>
  <button class="active" onclick="showPage('lab',this)">🧪 Laboratory</button>
- <button onclick="showPage('table',this)">⚛ Periodic Table</button>
- <button onclick="showPage('world',this)">🌍 Element Atlas</button>
  <button onclick="showPage('exam',this)">🔬 Microscope</button>
  <button onclick="showPage('journal',this)">📚 Research Journal</button>
  <button onclick="showPage('quiz',this)">🧠 Quiz Room</button>
+ <button onclick="showPage('world',this)">🌍 Element Atlas</button>
+ <button onclick="showPage('table',this)">⚛ Periodic Table</button>
 </nav>
 
 <main>
@@ -2801,73 +2801,51 @@ function clearJournal() {
 // 7. CHEMISTRY QUIZ
 // ====================================
 
-const questions=[
- {
-  q:"What is the chemical symbol for Gold?",
-  options:["Ag","Au","Go","Gd"],
-  answer:1,
-  fact:"Au comes from the Latin name Aurum."
- },
- {
-  q:"What is the atomic number of Carbon?",
-  options:["4","6","8","12"],
-  answer:1,
-  fact:"Carbon has six protons."
- },
- {
-  q:"Which element is a noble gas?",
-  options:["Oxygen","Sodium","Neon","Iron"],
-  answer:2,
-  fact:"Neon belongs to Group 18."
- },
- {
-  q:"What is the chemical formula for water?",
-  options:["CO₂","NaCl","H₂O","O₂"],
-  answer:2,
-  fact:"A water molecule contains two hydrogen atoms and one oxygen atom."
- },
- {
-  q:"Which element has the symbol Fe?",
-  options:["Fluorine","Iron","Francium","Fermium"],
-  answer:1,
-  fact:"Fe comes from the Latin word Ferrum."
- },
- {
-  q:"Which element has atomic number 1?",
-  options:["Helium","Hydrogen","Lithium","Oxygen"],
-  answer:1,
-  fact:"Hydrogen is the first element in the periodic table."
- },
- {
-  q:"Which of these is a halogen?",
-  options:["Chlorine","Neon","Calcium","Copper"],
-  answer:0,
-  fact:"Chlorine belongs to Group 17."
- },
- {
-  q:"What is the chemical formula of sodium chloride?",
-  options:["NaO","NaCl","Cl₂","Na₂O"],
-  answer:1,
-  fact:"Sodium chloride is common table salt."
- },
- {
-  q:"Which element has the symbol O?",
-  options:["Gold","Osmium","Oxygen","Oganesson"],
-  answer:2,
-  fact:"Oxygen has atomic number 8."
- },
- {
-  q:"How many officially recognised elements are there?",
-  options:["92","100","118","120"],
-  answer:2,
-  fact:"The periodic table currently contains 118 recognised elements."
- }
-];
+let questions=[]; // A fresh, randomized question set is generated for every quiz session.
+
 
 let questionIndex=0;
 let score=0;
 let answered=false;
 
+function shuffleQuizItems(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
+ return copy;
+}
+function generateQuizQuestions(){
+ const targets=shuffleQuizItems(elements).slice(0,10);
+ const familyNames=["Alkali metal","Alkaline earth metal","Transition metal","Post-transition metal","Metalloid","Nonmetal","Halogen","Noble gas","Lanthanide","Actinide"];
+ const makeOptions=(correct,pool)=>{
+  const wrong=shuffleQuizItems(pool.filter(x=>x!==correct)).slice(0,3);
+  const options=shuffleQuizItems([correct,...wrong]);
+  return {options,answer:options.indexOf(correct)};
+ };
+ questions=targets.map((e,index)=>{
+  const kind=Math.floor(Math.random()*4);
+  let q,correct,pool,fact;
+  if(kind===0){
+   q="Which chemical symbol belongs to "+e.name+"?";
+   correct=e.symbol;pool=elements.map(x=>x.symbol);
+   fact=e.name+" has the chemical symbol "+e.symbol+".";
+  }else if(kind===1){
+   q="What is the atomic number of "+e.name+"?";
+   correct=String(e.number);pool=elements.map(x=>String(x.number));
+   fact=e.name+" has atomic number "+e.number+", meaning its atoms contain "+e.number+" protons.";
+  }else if(kind===2){
+   q="Which element is represented by the symbol "+e.symbol+"?";
+   correct=e.name;pool=elements.map(x=>x.name);
+   fact=e.symbol+" is the symbol for "+e.name+".";
+  }else{
+   const family=descriptions[category(e.number)];
+   q="Which category best describes "+e.name+"?";
+   correct=family;pool=familyNames;
+   fact=e.name+" is classified as a "+family.toLowerCase()+".";
+  }
+  const built=makeOptions(correct,pool);
+  return {q,options:built.options,answer:built.answer,fact};
+ });
+}
 function loadQuestion() {
  const q=questions[questionIndex];
 
@@ -2939,11 +2917,13 @@ function nextQuestion() {
 }
 
 function restartQuiz() {
+ questions=generateQuizQuestions();
  questionIndex=0;
  score=0;
  loadQuestion();
 }
 
+generateQuizQuestions();
 loadQuestion();
 window.labReady=true;
 updateReactionCount();
