@@ -3381,37 +3381,69 @@ highlightBondingElements();
 
 
 <script>
-/* ELEMENT_PASSPORT_V1 — a saved, collectible periodic-table exploration journal */
+/* ELEMENT_PASSPORT_V1_PATCH2 — initialize independently and place beside the periodic table */
 (function(){
  function init(){
-  if(typeof elements==="undefined"||typeof category!=="function"||typeof descriptions==="undefined"||document.getElementById("elementPassport"))return;
-  const anchor=document.getElementById("elementDetective")||document.getElementById("elementDiscoveryDeck")||document.getElementById("tableInfo");
+  if(document.getElementById("elementPassport"))return;
+  const anchor=document.getElementById("tableInfo");
   if(!anchor)return;
-  const style=document.createElement("style");style.textContent="\n/* ELEMENT_PASSPORT_V1 */\n#elementPassport{position:relative;overflow:hidden;border:1px solid rgba(132,164,255,.28);background:radial-gradient(ellipse at 12% 0%,rgba(89,115,255,.18),transparent 48%),linear-gradient(135deg,rgba(13,22,48,.96),rgba(19,13,42,.96));}\n#elementPassport:before{content:\"\";position:absolute;width:230px;height:230px;border:1px solid rgba(151,170,255,.13);border-radius:50%;right:-80px;top:-115px;box-shadow:0 0 0 24px rgba(151,170,255,.035),0 0 0 52px rgba(151,170,255,.025);pointer-events:none}\n.passport-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;position:relative}\n.passport-kicker{font-size:11px;letter-spacing:2px;color:#a9b8ff;font-weight:800}\n.passport-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:18px;margin-top:18px}\n.passport-main,.passport-side{padding:18px;border:1px solid rgba(160,177,255,.16);border-radius:17px;background:rgba(255,255,255,.035)}\n.passport-progress{height:9px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin:12px 0}\n.passport-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65e6d5,#9b8cff,#ff91c8);border-radius:99px;transition:width .5s}\n.passport-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}\n.passport-controls select,.passport-controls input{min-width:0;flex:1;padding:11px 12px;border-radius:10px;border:1px solid rgba(169,184,255,.25);background:#111a35;color:inherit}\n.passport-stamp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-top:14px;max-height:250px;overflow:auto;padding:2px}\n.passport-stamp{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px;background:rgba(255,255,255,.035);text-align:left;color:inherit;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}\n.passport-stamp:hover{transform:translateY(-3px);border-color:#9b8cff}\n.passport-stamp.done{background:linear-gradient(135deg,rgba(83,220,191,.17),rgba(145,123,255,.15));border-color:rgba(104,235,205,.45)}\n.passport-stamp b{display:block;font-size:19px;color:#b8c8ff}.passport-stamp small{opacity:.75}\n.passport-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}\n.passport-badge{font-size:12px;padding:7px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.15);opacity:.4}\n.passport-badge.unlocked{opacity:1;color:#ffe5a3;border-color:rgba(255,211,120,.5);background:rgba(255,211,120,.1)}\n.passport-note{font-size:13px;opacity:.78;line-height:1.5}\n@media(max-width:700px){.passport-layout{grid-template-columns:1fr}.passport-main,.passport-side{padding:13px}}\n";document.head.appendChild(style);
-  const panel=document.createElement("section");panel.id="elementPassport";panel.className="panel";
-  panel.innerHTML='<div class="passport-head"><div><div class="passport-kicker">YOUR PERSONAL CHEMISTRY JOURNEY</div><h2 style="margin:5px 0">🪐 Element Explorer Passport</h2><p class="muted" style="margin:0">Collect element stamps as you explore the periodic table. Your progress stays saved on this device.</p></div><div style="font-size:42px;filter:drop-shadow(0 0 15px #8e8cff)">📘</div></div><div class="passport-layout"><div class="passport-main"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b>Exploration progress</b><strong id="passportCount">0 / 0</strong></div><div class="passport-progress"><span id="passportBar"></span></div><div id="passportPercent" class="passport-note">Every element you explore earns a stamp.</div><div class="passport-controls"><input id="passportSearch" type="search" placeholder="Find an element by name or symbol…" aria-label="Search elements"><select id="passportFilter" aria-label="Filter stamps"><option value="all">All elements</option><option value="done">Collected</option><option value="todo">Not collected</option></select></div><div id="passportStamps" class="passport-stamp-grid"></div></div><aside class="passport-side"><h3 style="margin-top:0">🏅 Milestone badges</h3><p class="passport-note">Unlock badges as your collection grows.</p><div id="passportBadges" class="passport-badges"></div><div style="height:1px;background:rgba(255,255,255,.12);margin:16px 0"></div><h3 style="margin:0 0 8px">✨ Field mission</h3><p id="passportMission" class="passport-note">Choose an element below to begin your next discovery.</p><button type="button" id="passportRandom">🎲 Pick my next element</button><button type="button" id="passportReset" class="secondary" style="margin-left:6px">Reset stamps</button><p id="passportStatus" class="passport-note" aria-live="polite" style="margin-top:10px"></p></aside></div>';
+  let allElements=[];
+  try{if(typeof elements!=="undefined"&&Array.isArray(elements))allElements=elements.slice();}catch(e){}
+  if(!allElements.length){
+   allElements=Array.from(document.querySelectorAll("#mainElements .element, #extraElements .element")).map(card=>({
+    symbol:card.dataset.symbol||card.querySelector("strong")?.textContent?.trim(),
+    name:card.querySelector("small")?.textContent?.trim(),
+    number:Number(card.querySelector(".num")?.textContent)
+   })).filter(e=>e.symbol&&e.name&&Number.isFinite(e.number));
+  }
+  if(!allElements.length){console.warn("Element Passport: element cards were not available.");return;}
+  const style=document.createElement("style");
+  style.textContent=`
+   #elementPassport{position:relative;overflow:hidden;margin:18px 0;padding:20px;border:1px solid rgba(132,164,255,.35);border-radius:18px;background:radial-gradient(ellipse at 12% 0%,rgba(89,115,255,.2),transparent 48%),linear-gradient(135deg,#101d3b,#21143d);color:#f3f4ff}
+   #elementPassport .passport-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+   #elementPassport .passport-kicker{font-size:11px;letter-spacing:2px;color:#b7c4ff;font-weight:800}
+   #elementPassport .passport-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.65fr);gap:16px;margin-top:16px}
+   #elementPassport .passport-main,#elementPassport .passport-side{padding:16px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08}
+   #elementPassport .passport-progress{height:9px;background:#ffffff20;border-radius:20px;overflow:hidden;margin:12px 0}
+   #elementPassport .passport-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#65e6d5,#9b8cff,#ff91c8);transition:width .35s}
+   #elementPassport .passport-controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+   #elementPassport input,#elementPassport select{min-width:0;flex:1;padding:10px;border-radius:9px;border:1px solid #a9b8ff55;background:#101a35;color:white}
+   #elementPassport .passport-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;max-height:260px;overflow:auto}
+   #elementPassport .passport-stamp{border:1px solid #ffffff25;border-radius:10px;padding:9px;background:#ffffff08;text-align:left;color:inherit;cursor:pointer}
+   #elementPassport .passport-stamp:hover{border-color:#a99aff;transform:translateY(-2px)}
+   #elementPassport .passport-stamp.done{background:#3cc9a522;border-color:#65e6d588}
+   #elementPassport .passport-stamp b{display:block;font-size:19px;color:#c3ceff}
+   #elementPassport .passport-stamp small{display:block;opacity:.85}
+   #elementPassport .passport-badges{display:flex;gap:7px;flex-wrap:wrap}
+   #elementPassport .passport-badge{font-size:11px;padding:7px 9px;border-radius:30px;border:1px solid #ffffff30;opacity:.45}
+   #elementPassport .passport-badge.unlocked{opacity:1;color:#ffe5a3;border-color:#ffd37888;background:#ffd37815}
+   #elementPassport .passport-note{font-size:13px;opacity:.82;line-height:1.5}
+   @media(max-width:700px){#elementPassport .passport-layout{grid-template-columns:1fr}}
+  `;
+  document.head.appendChild(style);
+  const panel=document.createElement("section");panel.id="elementPassport";panel.className="element-passport";
+  panel.innerHTML='<div class="passport-head"><div><div class="passport-kicker">YOUR PERSONAL CHEMISTRY JOURNEY</div><h2 style="margin:5px 0">🪐 Element Explorer Passport</h2><p style="margin:0;opacity:.8">Collect element stamps, unlock milestones and track your discoveries.</p></div><div style="font-size:40px">📘</div></div><div class="passport-layout"><div class="passport-main"><b>Exploration progress</b><strong id="passportCount" style="float:right">0 / 118</strong><div class="passport-progress"><span id="passportBar"></span></div><div id="passportPercent" class="passport-note"></div><div class="passport-controls"><input id="passportSearch" type="search" placeholder="Search by element or symbol" aria-label="Search elements"><select id="passportFilter" aria-label="Filter stamps"><option value="all">All elements</option><option value="done">Collected</option><option value="todo">Not collected</option></select></div><div id="passportStamps" class="passport-stamps"></div></div><aside class="passport-side"><h3 style="margin-top:0">🏅 Milestone badges</h3><div id="passportBadges" class="passport-badges"></div><hr style="border-color:#ffffff25;margin:16px 0"><h3 style="margin:0 0 8px">✨ Next field mission</h3><p id="passportMission" class="passport-note">Pick an element to begin exploring.</p><button type="button" id="passportRandom">🎲 Pick my next element</button><button type="button" id="passportReset" class="secondary" style="margin:8px 0 0">Reset stamps</button><p id="passportStatus" class="passport-note" aria-live="polite"></p></aside></div>';
   anchor.insertAdjacentElement("afterend",panel);
   const $=id=>document.getElementById(id),key="periodicLabElementPassportV1";
-  let collected=[];try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(v))collected=v.filter(s=>elements.some(e=>e.symbol===s));}catch(e){}
-  const milestones=[{n:1,label:"First Discovery"},{n:10,label:"Curious Chemist"},{n:25,label:"Lab Explorer"},{n:50,label:"Element Voyager"},{n:100,label:"Periodic Pro"},{n:elements.length,label:"Full Collection"}];
-  let selected=null;
+  let collected=[];try{const v=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(v))collected=v.filter(x=>allElements.some(e=>e.symbol===x));}catch(e){}
+  const milestones=[{n:1,t:"First Discovery"},{n:10,t:"Curious Chemist"},{n:25,t:"Lab Explorer"},{n:50,t:"Element Voyager"},{n:100,t:"Periodic Pro"},{n:allElements.length,t:"Full Collection"}];
+  function mission(e){$("passportMission").textContent="Explore "+e.name+" ("+e.symbol+"), atomic number "+e.number+". Find it in the periodic table and collect its stamp.";}
   function render(){
    const q=$("passportSearch").value.trim().toLowerCase(),filter=$("passportFilter").value;
-   $("passportCount").textContent=collected.length+" / "+elements.length;
-   $("passportBar").style.width=(collected.length/elements.length*100)+"%";
-   $("passportPercent").textContent=Math.round(collected.length/elements.length*100)+"% complete · "+(elements.length-collected.length)+" stamps left to collect.";
-   $("passportBadges").innerHTML=milestones.map(m=>'<span class="passport-badge '+(collected.length>=m.n?'unlocked':'')+'">'+(collected.length>=m.n?'🏅 ':'🔒 ')+m.label+'</span>').join("");
+   $("passportCount").textContent=collected.length+" / "+allElements.length;
+   $("passportBar").style.width=(collected.length/allElements.length*100)+"%";
+   $("passportPercent").textContent=Math.round(collected.length/allElements.length*100)+"% complete · "+(allElements.length-collected.length)+" stamps left.";
+   $("passportBadges").innerHTML=milestones.map(m=>'<span class="passport-badge '+(collected.length>=m.n?'unlocked':'')+'">'+(collected.length>=m.n?'🏅 ':'🔒 ')+m.t+'</span>').join("");
    $("passportStamps").innerHTML="";
-   elements.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q))&&(filter==="all"||(filter==="done"?collected.includes(e.symbol):!collected.includes(e.symbol)))).forEach(e=>{
+   allElements.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.symbol.toLowerCase().includes(q))&&(filter==="all"||(filter==="done"?collected.includes(e.symbol):!collected.includes(e.symbol)))).forEach(e=>{
     const done=collected.includes(e.symbol),b=document.createElement("button");b.type="button";b.className="passport-stamp"+(done?" done":"");b.innerHTML="<b>"+e.symbol+"</b><small>"+e.name+"</small><small>#"+e.number+" · "+(done?"Collected ✓":"Tap to collect")+"</small>";
-    b.setAttribute("aria-pressed",String(done));b.addEventListener("click",()=>{selected=e;if(!collected.includes(e.symbol)){collected.push(e.symbol);try{localStorage.setItem(key,JSON.stringify(collected));}catch(err){}$("passportStatus").textContent="Stamp collected: "+e.name+"!";}else{$("passportStatus").textContent=e.name+" is already in your passport.";}mission(e);render();});$("passportStamps").appendChild(b);
+    b.addEventListener("click",()=>{if(!collected.includes(e.symbol)){collected.push(e.symbol);try{localStorage.setItem(key,JSON.stringify(collected));}catch(err){}$("passportStatus").textContent="Stamp collected: "+e.name+"!";}else{$("passportStatus").textContent=e.name+" is already collected.";}mission(e);render();});$("passportStamps").appendChild(b);
    });
-   if(!$("passportStamps").children.length)$("passportStamps").innerHTML='<p class="passport-note">No matching elements. Try another search or filter.</p>';
+   if(!$("passportStamps").children.length)$("passportStamps").textContent="No matching elements.";
   }
-  function mission(e){$("passportMission").textContent="Field mission: explore "+e.name+" ("+e.symbol+"), atomic number "+e.number+". Find it in the periodic table, then collect its stamp here.";}
   $("passportSearch").addEventListener("input",render);$("passportFilter").addEventListener("change",render);
-  $("passportRandom").addEventListener("click",()=>{const pool=elements.filter(e=>!collected.includes(e.symbol));const e=(pool.length?pool:elements)[Math.floor(Math.random()*(pool.length?pool.length:elements.length))];selected=e;$("passportSearch").value="";$("passportFilter").value="all";mission(e);render();const stamp=Array.from($("passportStamps").children).find(b=>b.querySelector("b")&&b.querySelector("b").textContent===e.symbol);if(stamp)stamp.scrollIntoView({behavior:"smooth",block:"nearest"});$("passportStatus").textContent="Your next expedition target is "+e.name+".";});
-  $("passportReset").addEventListener("click",()=>{if(!confirm("Reset all collected element stamps on this device?"))return;collected=[];try{localStorage.removeItem(key);}catch(e){}$("passportStatus").textContent="Your passport has been reset.";render();});
+  $("passportRandom").addEventListener("click",()=>{const pool=allElements.filter(e=>!collected.includes(e.symbol));const source=pool.length?pool:allElements;const e=source[Math.floor(Math.random()*source.length)];$("passportSearch").value="";$("passportFilter").value="all";mission(e);render();const b=Array.from($("passportStamps").children).find(x=>x.querySelector("b")?.textContent===e.symbol);if(b)b.scrollIntoView({behavior:"smooth",block:"nearest"});$("passportStatus").textContent="Your next expedition target: "+e.name+".";});
+  $("passportReset").addEventListener("click",()=>{if(!confirm("Reset all collected stamps on this device?"))return;collected=[];try{localStorage.removeItem(key);}catch(e){}render();$("passportStatus").textContent="Passport reset.";});
   render();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
