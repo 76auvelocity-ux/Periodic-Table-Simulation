@@ -730,6 +730,77 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
 .discovery-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#54e5df,#9d8bff,#ff91c8);transition:width .4s ease}
 .discovery-progress-wrap small{font-size:11px;color:#a9c2d4}
 </style>
+
+<style>
+/* SPACE_DEEP_FIELD_V4 — more natural deep-space depth, galaxy haze and sparse meteors */
+.space-scene {z-index:0 !important; isolation:isolate;}
+.space-nebula {filter:blur(78px) saturate(.82) !important; opacity:.23 !important;}
+.space-nebula-one {
+ width:88vw;height:70vw;min-width:760px;min-height:620px;
+ background:radial-gradient(ellipse,rgba(107,83,177,.58) 0%,rgba(67,72,139,.24) 34%,rgba(31,75,116,.09) 55%,transparent 73%) !important;
+}
+.space-nebula-two {
+ width:82vw;height:72vw;min-width:720px;min-height:600px;
+ background:radial-gradient(ellipse,rgba(49,117,153,.48) 0%,rgba(37,76,133,.22) 38%,rgba(77,54,119,.08) 58%,transparent 74%) !important;
+}
+.space-galaxy {
+ position:absolute;inset:-35%;pointer-events:none;opacity:.34;
+ background:
+  radial-gradient(ellipse 42% 9% at 51% 49%,rgba(174,190,226,.17),transparent 72%),
+  radial-gradient(ellipse 34% 5% at 51% 49%,rgba(118,154,205,.13),transparent 70%),
+  radial-gradient(ellipse 23% 2.2% at 51% 49%,rgba(225,220,244,.12),transparent 72%);
+ transform:rotate(-24deg) scale(1.18);
+ filter:blur(20px);
+}
+.space-dust {
+ position:absolute;inset:-15%;pointer-events:none;opacity:.56;
+ background-image:
+  radial-gradient(ellipse at 22% 38%,rgba(111,91,168,.14),transparent 26%),
+  radial-gradient(ellipse at 70% 58%,rgba(54,111,150,.13),transparent 30%),
+  radial-gradient(ellipse at 48% 82%,rgba(97,76,143,.10),transparent 24%),
+  radial-gradient(1px 1px at 14% 22%,rgba(218,232,255,.42) 98%,transparent),
+  radial-gradient(1px 1px at 68% 34%,rgba(218,232,255,.34) 98%,transparent),
+  radial-gradient(1px 1px at 83% 76%,rgba(218,232,255,.3) 98%,transparent);
+ filter:blur(2px);
+}
+.space-stars-far {
+ opacity:.52 !important;
+ background-image:
+  radial-gradient(1px 1px at 12px 19px,rgba(218,231,255,.9) 98%,transparent),
+  radial-gradient(1px 1px at 83px 61px,rgba(188,220,255,.8) 98%,transparent),
+  radial-gradient(1.5px 1.5px at 151px 117px,rgba(255,255,255,.95) 98%,transparent),
+  radial-gradient(1px 1px at 213px 33px,rgba(216,208,255,.75) 98%,transparent),
+  radial-gradient(1px 1px at 241px 151px,rgba(194,222,255,.7) 98%,transparent);
+ background-size:257px 193px;
+}
+.space-stars-near {
+ opacity:.58 !important;
+ background-image:
+  radial-gradient(1.8px 1.8px at 35px 48px,rgba(255,255,255,.95) 98%,transparent),
+  radial-gradient(1px 1px at 119px 152px,rgba(184,242,255,.8) 98%,transparent),
+  radial-gradient(1.4px 1.4px at 201px 91px,rgba(255,255,255,.9) 98%,transparent),
+  radial-gradient(1px 1px at 278px 205px,rgba(205,211,255,.8) 98%,transparent);
+ background-size:331px 277px;
+}
+.space-shooting-stars {position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.space-shooting-stars::before,.space-shooting-stars::after {
+ content:"";position:absolute;width:150px;height:1.5px;border-radius:50%;
+ background:linear-gradient(90deg,transparent,rgba(191,224,255,.18),rgba(235,247,255,.95));
+ box-shadow:0 0 8px 1px rgba(143,197,255,.32);
+ opacity:0;transform:rotate(-28deg);
+}
+.space-shooting-stars::before {top:18%;left:72%;animation:meteorPass 17s ease-in-out 4s infinite;}
+.space-shooting-stars::after {top:43%;left:34%;width:105px;animation:meteorPass 23s ease-in-out 13s infinite;}
+@keyframes meteorPass {
+ 0%,82%,100% {opacity:0;transform:translate3d(0,0,0) rotate(-28deg)}
+ 84% {opacity:.9}
+ 90% {opacity:0;transform:translate3d(-230px,145px,0) rotate(-28deg)}
+}
+body > header,body > nav,body > main,body > footer {position:relative;z-index:1;}
+@media(prefers-reduced-motion:reduce) {
+ .space-nebula,.space-stars,.space-shooting-stars::before,.space-shooting-stars::after {animation:none !important}
+}
+</style>
 </head>
 
 <body>
@@ -738,6 +809,9 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
  <div class="space-nebula space-nebula-two"></div>
  <div class="space-stars space-stars-far"></div>
  <div class="space-stars space-stars-near"></div>
+ <div class="space-galaxy" aria-hidden="true"></div>
+ <div class="space-dust" aria-hidden="true"></div>
+ <div class="space-shooting-stars" aria-hidden="true"></div>
 </div>
 
 
