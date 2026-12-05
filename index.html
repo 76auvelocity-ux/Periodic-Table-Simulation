@@ -571,10 +571,78 @@ nav {
  body::before,body::after {animation:none !important}
 }
 
+
+/* SPACE_SCENE_REAL_LAYER_V3 — explicit fixed scene behind the unchanged app layout */
+html,body {min-height:100%; background:#030611 !important;}
+body {position:relative; background:transparent !important; background-image:none !important;}
+.space-scene {
+ position:fixed !important; inset:0 !important; z-index:-1 !important;
+ display:block !important; overflow:hidden !important; pointer-events:none !important;
+ background:
+  radial-gradient(ellipse at 50% 120%,rgba(15,50,91,.34),transparent 55%),
+  linear-gradient(180deg,#02040d 0%,#071326 52%,#030611 100%) !important;
+}
+.space-nebula {
+ position:absolute; width:75vw; height:65vw; min-width:650px; min-height:520px;
+ border-radius:50%; filter:blur(65px); opacity:.30;
+ will-change:transform;
+}
+.space-nebula-one {
+ top:-28%; left:-18%;
+ background:radial-gradient(ellipse,rgba(107,62,190,.8) 0%,rgba(65,48,139,.32) 38%,transparent 72%);
+ animation:nebulaFloatOne 42s ease-in-out infinite alternate;
+}
+.space-nebula-two {
+ right:-25%; bottom:-35%;
+ background:radial-gradient(ellipse,rgba(0,157,190,.72) 0%,rgba(26,82,151,.30) 40%,transparent 72%);
+ animation:nebulaFloatTwo  fifty 52s ease-in-out infinite alternate;
+}
+.space-stars {
+ position:absolute; inset:-35%;
+ background-repeat:repeat;
+ will-change:transform,opacity;
+}
+.space-stars-far {
+ opacity:.65;
+ background-image:
+  radial-gradient(1px 1px at 12px 19px,#fff 98%,transparent),
+  radial-gradient(1px 1px at 83px 61px,#bcdcff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 151px 117px,#fff 98%,transparent),
+  radial-gradient(1px 1px at 213px 33px,#d8d0ff 98%,transparent);
+ background-size:257px 193px;
+ animation:starsFloatFar 130s linear infinite,starsTwinkle 5s ease-in-out infinite alternate;
+}
+.space-stars-near {
+ opacity:.8;
+ background-image:
+  radial-gradient(2px 2px at 35px 48px,#fff 98%,transparent),
+  radial-gradient(1px 1px at 119px 152px,#b8f2ff 98%,transparent),
+  radial-gradient(1.5px 1.5px at 201px 91px,#fff 98%,transparent);
+ background-size:331px 277px;
+ animation:starsFloatNear 85s linear infinite,starsTwinkle 3.7s ease-in-out infinite alternate-reverse;
+}
+body > header,body > nav,body > main,body > footer {position:relative;z-index:1;}
+header {background:linear-gradient(120deg,rgba(8,20,43,.78),rgba(20,48,78,.72),rgba(8,18,39,.82)) !important;backdrop-filter:blur(10px);}
+nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
+.panel {background:linear-gradient(145deg,rgba(18,39,63,.78),rgba(8,24,43,.82)) !important;backdrop-filter:blur(10px);border-color:rgba(112,190,230,.28);}
+@keyframes starsFloatFar {from{transform:translate3d(0,0,0)}to{transform:translate3d(3%,-2%,0)}}
+@keyframes starsFloatNear {from{transform:translate3d(0,0,0)}to{transform:translate3d(-4%,3%,0)}}
+@keyframes starsTwinkle {from{opacity:.35}to{opacity:1}}
+@keyframes nebulaFloatOne {from{transform:translate(-2%,0) rotate(-8deg)}to{transform:translate(7%,8%) rotate(8deg)}}
+@keyframes nebulaFloatTwo {from{transform:translate(3%,2%) rotate(7deg)}to{transform:translate(-7%,-5%) rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){.space-stars,.space-nebula{animation:none !important}}
+
 </style>
 </head>
 
 <body>
+<div class="space-scene" aria-hidden="true">
+ <div class="space-nebula space-nebula-one"></div>
+ <div class="space-nebula space-nebula-two"></div>
+ <div class="space-stars space-stars-far"></div>
+ <div class="space-stars space-stars-near"></div>
+</div>
+
 
 <header>
  <h1>⚗ PERIODIC LAB 2.0</h1>
