@@ -681,6 +681,11 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
 }
 
 </style>
+
+<style>
+/* ELEMENT_COMPARE_STUDIO_V1 — isolated new feature */
+.element-compare-panel{margin-top:18px;border:1px solid rgba(84,229,223,.32);background:linear-gradient(145deg,rgba(16,43,65,.92),rgba(9,25,44,.94))}.element-compare-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end;margin:16px 0}.element-compare-controls label{display:block;color:#b8d8e7;font-size:12px;margin-bottom:6px}.element-compare-controls select{width:100%;min-height:43px}.element-compare-vs{color:#7fe9e1;font-weight:800;padding:12px 4px}.element-compare-results{display:grid;grid-template-columns:1fr 1fr;gap:12px}.element-compare-card{padding:17px;border-radius:12px;border:1px solid rgba(130,205,226,.28);background:linear-gradient(145deg,rgba(34,75,96,.68),rgba(12,34,55,.86));min-width:0}.element-compare-symbol{font-size:42px;font-weight:800;color:#8ff4e9;text-shadow:0 0 18px rgba(84,229,223,.34)}.element-compare-stat{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(160,210,230,.12);font-size:13px}.element-compare-stat span{color:#a9c2d4}.element-compare-stat b{text-align:right;color:#eaf7ff}.element-compare-insight{margin-top:13px;padding:12px 14px;border-radius:9px;background:rgba(84,229,223,.08);border-left:3px solid #54e5df;color:#d8f7f5;line-height:1.55;font-size:13px}@media(max-width:620px){.element-compare-controls{grid-template-columns:1fr 1fr}.element-compare-vs{display:none}.element-compare-results{grid-template-columns:1fr}}
+</style>
 </head>
 
 <body>
@@ -3207,5 +3212,30 @@ highlightBondingElements();
 
 </script>
 
+
+<script>
+/* ELEMENT_COMPARE_STUDIO_V1 — compares two entries using the existing 118-element database */
+(function(){
+ function init(){
+  if(!window.elements||!window.category||!window.descriptions||document.getElementById('elementCompareStudio'))return;
+  const tableInfo=document.getElementById('tableInfo');if(!tableInfo)return;
+  const panel=document.createElement('section');panel.id='elementCompareStudio';panel.className='panel element-compare-panel';
+  panel.innerHTML='<h2>⚖ Element Compare Studio</h2><p class="muted">Choose any two elements to explore their similarities and differences.</p><div class="element-compare-controls"><div><label for="compareElementA">FIRST ELEMENT</label><select id="compareElementA"></select></div><div class="element-compare-vs">VS</div><div><label for="compareElementB">SECOND ELEMENT</label><select id="compareElementB"></select></div></div><div id="elementCompareResults" aria-live="polite"></div>';
+  tableInfo.insertAdjacentElement('afterend',panel);
+  const a=document.getElementById('compareElementA'),b=document.getElementById('compareElementB');
+  const opts=window.elements.map(e=>'<option value="'+e.symbol+'">'+e.number+' · '+e.name+' ('+e.symbol+')</option>').join('');a.innerHTML=opts;b.innerHTML=opts;a.value='H';b.value='O';
+  const period=n=>n<=2?1:n<=10?2:n<=18?3:n<=36?4:n<=54?5:n<=86?6:7;
+  function update(){
+   const x=window.elements.find(e=>e.symbol===a.value),y=window.elements.find(e=>e.symbol===b.value);if(!x||!y)return;
+   const family=e=>window.descriptions[window.category(e.number)];
+   const card=e=>'<article class="element-compare-card"><div class="element-compare-symbol">'+e.symbol+'</div><h3>'+e.name+'</h3><div class="element-compare-stat"><span>Atomic number</span><b>'+e.number+'</b></div><div class="element-compare-stat"><span>Element family</span><b>'+family(e)+'</b></div><div class="element-compare-stat"><span>Period</span><b>'+period(e.number)+'</b></div><div class="element-compare-stat"><span>Protons</span><b>'+e.number+'</b></div><div class="element-compare-stat"><span>Electrons (neutral atom)</span><b>'+e.number+'</b></div></article>';
+   let note=x.symbol===y.symbol?'You selected the same element twice. Choose a different element to compare.':family(x)===family(y)?'Both elements are classified as '+family(x).toLowerCase()+'.':' '+x.name+' is a '+family(x).toLowerCase()+', while '+y.name+' is a '+family(y).toLowerCase()+'.';
+   document.getElementById('elementCompareResults').innerHTML='<div class="element-compare-results">'+card(x)+card(y)+'</div><div class="element-compare-insight"><b>✨ Comparison insight</b><br>'+note+' Their atomic numbers differ by '+Math.abs(x.number-y.number)+'.</div>';
+  }
+  a.addEventListener('change',update);b.addEventListener('change',update);update();
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
