@@ -1411,8 +1411,10 @@ function renderCompoundSearch(){
  const query=input.value.trim().toLowerCase();
  const matches=simulationRecords.filter(record=>!query||record.name.toLowerCase().includes(query)||record.formula.toLowerCase().includes(query)||String(record.family||"").toLowerCase().includes(query));
  const shown=matches.slice(0,60);
- count.textContent=query?\`Found \${matches.length.toLocaleString()} matching compound records; showing \${shown.length}.\`:\`Showing the first \${shown.length} of \${matches.length.toLocaleString()} records. Search by name, formula, or family to narrow the list.\`;
- results.innerHTML=shown.map(record=>\`<div class="compound-entry" role="button" tabindex="0" aria-label="Simulate \${escapeCatalogueText(record.name)}" onclick="openCatalogueRecord(\${record.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCatalogueRecord(\${record.id})}"><b>\${escapeCatalogueText(record.name)}</b><span>\${escapeCatalogueText(record.formula)}</span><small>\${escapeCatalogueText(record.family)} · Select to simulate</small></div>\`).join("")||"<p>No compounds match that search. Try another name or formula.</p>";
+ count.textContent=query
+  ? "Found "+matches.length.toLocaleString()+" matching compound records; showing "+shown.length+"."
+  : "Showing the first "+shown.length+" of "+matches.length.toLocaleString()+" records. Search by name, formula, or family to narrow the list.";
+ results.innerHTML=shown.map(record=>'<div class="compound-entry" role="button" tabindex="0" aria-label="Simulate '+escapeCatalogueText(record.name)+'" onclick="openCatalogueRecord('+record.id+')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openCatalogueRecord('+record.id+')}"><b>'+escapeCatalogueText(record.name)+'</b><span>'+escapeCatalogueText(record.formula)+'</span><small>'+escapeCatalogueText(record.family)+' · Select to simulate</small></div>').join("") || "<p>No compounds match that search. Try another name or formula.</p>";
 }
 
 function updateReactionCount(){
