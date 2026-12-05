@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERIODIC LAB 2.0</title>
+
+<style>
+:root {
+  --bg:#091521;
+  --panel:#14283a;
+  --panel2:#1b3549;
+  --cyan:#54e5df;
+  --text:#eaf7ff;
+  --muted:#a9c2d4;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+
+header {
+ background:linear-gradient(120deg,#102a40,#174e60,#102438);
+ padding:25px;
+ text-align:center;
+ border-bottom:2px solid var(--cyan);
+}
+
+header h1 {
+ color:var(--cyan);
+ letter-spacing:4px;
+ margin:0;
+ font-size:32px;
+ text-shadow:0 0 18px #54e5df66;
+}
+
+header p {color:#c2dce9}
+
+
+.soundbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px;background:#0d2030;border-bottom:1px solid #34546a;color:#c2dce9;font-size:13px}
+.soundbar input{width:110px;padding:0}
+.soundbar button{padding:7px 12px}
+
+nav {
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:8px;
+ padding:12px;
+ background:#102234;
+ position:sticky;
+ top:0;
+ z-index:10;
+}
+
+nav button {
+ background:#1c3c50;
+ color:white;
+ border:1px solid #41677c;
+}
+
+button {
+ padding:10px 15px;
+ border:0;
+ border-radius:8px;
+ background:var(--cyan);
+ color:#09212d;
+ font-weight:bold;
+ cursor:pointer;
+ transition:.2s;
+}
+
+button:hover {
+ transform:translateY(-2px);
+ filter:brightness(1.1);
+}
+
+button:disabled {
+ opacity:.4;
+ cursor:not-allowed;
+ transform:none;
+}
+
+nav button.active {background:var(--cyan);color:#09212d}
+
+main {padding:20px;max-width:1600px;margin:auto}
+
+.page {display:none}
+.page.active {display:block}
+
+.panel {
+ background:linear-gradient(145deg,#1b3449,#102438);
+ border:1px solid #34546a;
+ border-radius:14px;
+ padding:17px;
+ margin-bottom:18px;
+ box-shadow:0 10px 25px #0003;
+}
+
+h2 {color:var(--cyan);margin-top:0}
+h3 {color:#9cece5}
+
+.muted {color:var(--muted);font-size:13px}
+
+.lab-layout {
+ display:grid;
+ grid-template-columns:1.5fr 1fr;
+ gap:18px;
+}
+
+.lab-room {
+ min-height:330px;
+ background:
+ radial-gradient(ellipse at 50% 100%,#27546a,#12283b 65%);
+ border:2px solid #416b7b;
+ border-radius:14px;
+ padding:18px;
+ perspective:800px;
+}
+
+.lab-top {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+
+.machine {
+ background:linear-gradient(145deg,#24495d,#102839);
+ border:2px solid #527e8f;
+ border-radius:15px;
+ padding:15px;
+ box-shadow:0 12px 20px #0005,inset 0 0 15px #5be2df15;
+ margin:15px 0;
+}
+
+.beaker {
+ width:170px;
+ height:190px;
+ margin:15px auto;
+ border:4px solid #9be7e8;
+ border-top:0;
+ border-radius:8px 8px 35px 35px;
+ background:linear-gradient(transparent 20%,#4ed7d544);
+ position:relative;
+ overflow:hidden;
+ text-align:center;
+ box-shadow:0 0 20px #51e5df33;
+}
+
+.beaker:before {
+ content:"";
+ position:absolute;
+ top:0;
+ left:0;
+ width:100%;
+ border-top:4px solid #9be7e8;
+}
+
+.liquid {
+ position:absolute;
+ bottom:0;
+ left:0;
+ width:100%;
+ height:0;
+ background:linear-gradient(#4de1d988,#1799b7aa);
+ transition:height 1s;
+}
+
+.beaker-label {
+ position:relative;
+ z-index:2;
+ margin-top:35px;
+ font-size:30px;
+}
+
+.beaker-symbols {
+ position:relative;
+ z-index:2;
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:6px;
+ padding:5px;
+}
+
+.beaker-symbols span {
+ background:#17485a;
+ padding:5px;
+ border-radius:5px;
+}
+
+#reactionAnimation {
+ min-height:35px;
+ text-align:center;
+ color:#a4fff3;
+ font-weight:bold;
+}
+
+.bubble {
+ animation:bubble 1s infinite alternate;
+ display:inline-block;
+ font-size:24px;
+}
+
+@keyframes bubble {
+ from {transform:translateY(0) scale(.8);opacity:.5}
+ to {transform:translateY(-12px) scale(1.2);opacity:1}
+}
+
+.controls {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:6px;
+}
+
+.gloves {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ background:#18394a;
+ padding:12px;
+ border-radius:8px;
+}
+
+.gloves input {width:20px;height:20px}
+
+.lab-grid {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:18px;
+}
+
+.periodic {
+ display:grid;
+ grid-template-columns:repeat(18,minmax(25px,1fr));
+ gap:4px;
+}
+
+.element {
+ min-width:0;
+ min-height:58px;
+ padding:4px 1px;
+ text-align:center;
+ border-radius:5px;
+ border:1px solid #ffffff35;
+ cursor:grab;
+ color:white;
+ transition:.15s;
+ user-select:none;
+}
+
+.element:hover {
+ transform:scale(1.13);
+ z-index:2;
+ outline:2px solid white;
+}
+
+/* Click an element to focus it and illuminate its registered reaction partners. */
+.element.focused-element {
+ outline:3px solid #ffffff;
+ box-shadow:0 0 18px #ffffff, 0 0 30px #54e5df;
+ filter:brightness(1.85);
+ transform:scale(1.08);
+ z-index:4;
+}
+.element.bond-available {
+ outline:2px solid #8ffff0;
+ box-shadow:0 0 15px #54e5dfcc, 0 0 28px #54e5dfaa;
+ filter:brightness(1.72) saturate(1.22);
+ opacity:1;
+ animation:partnerGlow 1.15s ease-in-out infinite alternate;
+}
+@keyframes partnerGlow {
+ from { box-shadow:0 0 9px #54e5dfaa; filter:brightness(1.42) saturate(1.1); }
+ to { box-shadow:0 0 24px #54e5df; filter:brightness(1.9) saturate(1.3); }
+}
+.element.bond-unavailable {
+ opacity:.25;
+ filter:grayscale(.8) brightness(.78);
+}
+#reactionCount {color:var(--cyan);font-weight:bold}
+.bond-legend {display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:12px;color:var(--muted)}
+.bond-legend span {display:inline-flex;align-items:center;gap:5px}
+.legend-dot {width:11px;height:11px;border-radius:3px;display:inline-block}
+.legend-selected {background:#fff;box-shadow:0 0 6px #54e5df}
+.legend-available {background:#54e5df}
+.legend-unavailable {background:#66717a}
+
+.element strong {display:block;font-size:14px}
+.element small {display:block;font-size:8px;overflow:hidden}
+.element .num {display:block;text-align:left;font-size:9px}
+
+.alkali {background:#a34c42}
+.alkaline {background:#9c793a}
+.transition {background:#386c9a}
+.post {background:#607c99}
+.metalloid {background:#697f4c}
+.nonmetal {background:#27836d}
+.halogen {background:#7761a5}
+.noble {background:#a14f82}
+.lanthanide {background:#347b87}
+.actinide {background:#72548c}
+
+.filters {
+ display:flex;
+ flex-wrap:wrap;
+ gap:10px;
+ margin:12px 0;
+}
+
+input,select {
+ padding:10px;
+ border-radius:7px;
+ border:1px solid #547a90;
+ background:#102438;
+ color:white;
+ max-width:100%;
+}
+
+
+.compound-catalogue{margin-top:12px;max-height:390px;overflow:auto;border-top:1px solid #34546a;padding-top:8px}
+.compound-catalogue h3{font-size:14px;position:sticky;top:0;background:#102538;padding:7px 0;margin:0 0 8px}
+.compound-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:7px 8px;margin:5px 0;background:#17364a;border:1px solid #34566a;border-radius:6px;font-size:12px}
+.compound-entry span{color:#8ff4e9;font-weight:bold}
+.compound-entry small{grid-column:1/-1;color:#a9c2d4}
+
+#elementInfo {
+ background:#102538;
+ border-left:4px solid var(--cyan);
+ padding:12px;
+ margin-top:12px;
+ border-radius:5px;
+ min-height:65px;
+}
+
+.exam-layout {
+ display:grid;
+ grid-template-columns:1fr 1.3fr;
+ gap:18px;
+}
+
+.microscope-box {
+ min-height:250px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ background:radial-gradient(circle,#254c61,#102438);
+ border-radius:12px;
+}
+
+.scope {
+ font-size:90px;
+ filter:drop-shadow(0 0 14px #54e5df);
+}
+
+.magnify {
+ width:145px;
+ height:145px;
+ border:5px solid #72e8df;
+ border-radius:50%;
+ background:radial-gradient(circle,#3d8f9c,#10283b);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:40px;
+ box-shadow:0 0 30px #54e5df55;
+ margin:10px;
+}
+
+.board {
+ background:#e0eeeb;
+ color:#183442;
+ padding:18px;
+ min-height:280px;
+ border-radius:10px;
+ line-height:1.7;
+}
+
+.board h3 {color:#157a79}
+
+.board hr {border:0;border-top:1px solid #aac8c5}
+
+.journal-grid {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:12px;
+}
+
+.journal-card {
+ padding:15px;
+ background:#1b3a4e;
+ border:1px solid #48758a;
+ border-radius:10px;
+}
+
+.quiz-option {
+ display:block;
+ width:100%;
+ text-align:left;
+ margin:8px 0;
+ background:#25475a;
+ color:white;
+}
+
+.correct {background:#207e63!important;color:white}
+.wrong {background:#a54848!important;color:white}
+
+footer {
+ text-align:center;
+ padding:25px;
+ color:#9bb5c7;
+}
+
+
+
+/* Simulation library — retains the original navy, teal and cyan palette. */
+.sim-library-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sim-library-toolbar input{flex:1;min-width:220px}
+.sim-library-toolbar select{min-width:190px}
+.sim-library-meta{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
+.sim-library-meta span{background:#102538;border:1px solid #34546a;border-radius:7px;padding:7px 10px;color:#9cece5;font-size:12px}
+.simulation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:12px}
+.simulation-card{background:linear-gradient(145deg,#1b3449,#102438);border:1px solid #34546a;border-radius:10px;padding:13px;min-width:0}
+.simulation-card h3{margin:6px 0;color:#9cece5;font-size:16px}
+.simulation-card .sim-formula{font-size:20px;color:#54e5df;font-weight:bold;margin:8px 0}
+.simulation-card p{font-size:12px;color:#a9c2d4;line-height:1.5}
+.simulation-tag{display:inline-block;border:1px solid #41677c;background:#17364a;color:#9cece5;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:bold;letter-spacing:.4px}
+.simulation-card button{width:100%;margin-top:8px}
+.sim-pagination{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.sim-pagination span{color:#a9c2d4;font-size:13px}
+#simulationEmpty{display:none;padding:20px;text-align:center;color:#a9c2d4;background:#102538;border-radius:8px}
+
+@media(max-width:850px) {
+ .lab-layout,.lab-grid,.exam-layout {grid-template-columns:1fr}
+ .periodic {grid-template-columns:repeat(9,minmax(25px,1fr))}
+ header h1 {font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>⚗ PERIODIC LAB 2.0</h1>
+ <p>THE ADVANCED INTERACTIVE CHEMISTRY LABORATORY</p>
+ <p>Discover Elements • Browse 500 Offline Compound Records • Explore 1,500 Learning Scenarios</p>
+</header>
+
+<div class="soundbar" aria-label="Laboratory sound controls">
+ <span>🔊 LAB AMBIENCE</span>
+ <button id="soundToggle" type="button" onclick="toggleAmbience()">Enable sound effects</button>
+ <label for="soundVolume">Effects</label><input id="soundVolume" type="range" min="0" max="100" value="22" oninput="setSoundVolume(this.value)">
+ <button id="musicToggle" type="button" onclick="toggleLabMusic()">Play lab music</button>
+ <label for="musicVolume">Music</label><input id="musicVolume" type="range" min="0" max="100" value="30" oninput="setMusicVolume(this.value)">
+ <span id="soundStatus" class="muted">Music and effects off</span>
+</div>
+
+<nav>
+ <button class="active" onclick="showPage('lab',this)">🧪 Laboratory</button>
+ <button onclick="showPage('table',this)">⚛ Periodic Table</button>
+ <button onclick="showPage('exam',this)">🔬 Microscope</button>
+ <button onclick="showPage('journal',this)">📚 Research Journal</button>
+ <button onclick="showPage('quiz',this)">🧠 Quiz Room</button>
+ <button onclick="showPage('simulations',this)">🧬 Simulation Library</button>
+</nav>
+
+<main>
+
+<!-- LABORATORY -->
+
+<section id="lab" class="page active">
+
+ <div class="lab-layout">
+
+  <div class="panel">
+   <h2>🧪 Main Laboratory</h2>
+   <p class="muted">Your virtual chemistry workspace.</p>
+
+   <div class="lab-room">
+
+    <div class="lab-top">
+     <b>EXPERIMENT STATION 01</b>
+     <span>🟢 SYSTEM ONLINE</span>
+    </div>
+
+    <div class="machine">
+     <h3>⚗ REACTION CHAMBER</h3>
+
+     <div class="beaker" id="beaker"
+       ondragover="event.preventDefault()"
+       ondrop="dropElement(event)">
+
+      <div class="liquid" id="liquid"></div>
+      <div class="beaker-label">⚗️</div>
+      <div class="beaker-symbols" id="beakerSymbols"></div>
+
+     </div>
+
+     <div id="reactionAnimation">Awaiting elements...</div>
+    </div>
+
+    <div class="gloves">
+     <input type="checkbox" id="gloves">
+     <label for="gloves">🧤 Enable virtual safety gloves</label>
+    </div>
+
+    <p class="muted" id="selectionCount">Selected elements: 0/12</p>
+    <p class="muted" id="reactionCount">Offline compound catalogue: loading / 500 records</p>
+    <p class="muted">Offline mode: 500 compound reference records and 1,500 learning scenarios are stored in this file. No internet connection or external API is used. Formula-analysis and properties scenarios are educational references, not new verified reactions.</p>
+
+    <div class="controls">
+     <button onclick="mix()">⚡ MIX ELEMENTS</button>
+     <button onclick="resetLab()">↻ RESET</button>
+    </div>
+
+    <div id="labMessage" class="panel">
+     Welcome to Periodic Lab. Select two elements to begin.
+    </div>
+
+   </div>
+  </div>
+
+  <div class="panel">
+   <h2>⚛ Element Selection</h2>
+
+   <input id="searchLab" placeholder="Search an element..."
+    oninput="renderElements('labElements','searchLab','filterLab')"
+    style="width:100%">
+
+   <select id="filterLab" onchange="renderElements('labElements','searchLab','filterLab')"
+    style="width:100%;margin-top:10px">
+    <option value="all">All categories</option>
+    <option value="alkali">Alkali metals</option>
+    <option value="alkaline">Alkaline earth metals</option>
+    <option value="transition">Transition metals</option>
+    <option value="post">Post-transition metals</option>
+    <option value="metalloid">Metalloids</option>
+    <option value="nonmetal">Nonmetals</option>
+    <option value="halogen">Halogens</option>
+    <option value="noble">Noble gases</option>
+    <option value="lanthanide">Lanthanides</option>
+    <option value="actinide">Actinides</option>
+   </select>
+
+   <div class="bond-legend">
+    <span>Click any element to glow its registered reaction partners.</span>
+    <span><i class="legend-dot legend-selected"></i> Focused element</span>
+    <span><i class="legend-dot legend-available"></i> Registered reaction partner</span>
+    <span><i class="legend-dot legend-unavailable"></i> No registered pair</span>
+   </div>
+   <div id="labElements" class="periodic" style="margin-top:15px"></div>
+
+   <div id="elementInfo">
+    Select an element to inspect it.
+   </div>
+
+  </div>
+ </div>
+
+</section>
+
+<!-- PERIODIC TABLE -->
+
+<section id="table" class="page">
+
+ <div class="panel">
+  <h2>⚛ Complete Periodic Table</h2>
+  <p>Explore all 118 known elements. Select an element to see its information.</p>
+
+  <div class="filters">
+   <input id="searchTable" placeholder="Find element..."
+    oninput="renderElements('mainElements','searchTable','filterTable')">
+
+   <select id="filterTable"
+    onchange="renderElements('mainElements','searchTable','filterTable')">
+    <option value="all">All elements</option>
+    <option value="alkali">Alkali metals</option>
+    <option value="alkaline">Alkaline earth metals</option>
+    <option value="transition">Transition metals</option>
+    <option value="post">Post-transition metals</option>
+    <option value="metalloid">Metalloids</option>
+    <option value="nonmetal">Nonmetals</option>
+    <option value="halogen">Halogens</option>
+    <option value="noble">Noble gases</option>
+    <option value="lanthanide">Lanthanides</option>
+    <option value="actinide">Actinides</option>
+   </select>
+  </div>
+
+  <div id="mainElements" class="periodic"></div>
+
+  <h3>Lanthanides and Actinides</h3>
+  <p class="muted">These two series are displayed in separate rows for clarity.</p>
+  <div id="extraElements" class="periodic"></div>
+
+  <div id="tableInfo" class="status">
+   Click an element to learn about it.
+  </div>
+ </div>
+
+</section>
+
+<!-- MICROSCOPE -->
+
+<section id="exam" class="page">
+
+ <div class="panel">
+  <h2>🔬 Scientific Examination Station</h2>
+  <p>Move your simulated compound here for a detailed report.</p>
+
+  <div class="exam-layout">
+
+   <div class="microscope-box">
+    <div class="scope">🔬</div>
+    <div class="magnify" id="magnify">?</div>
+    <p>VIRTUAL MAGNIFICATION: 40x</p>
+   </div>
+
+   <div class="board" id="examBoard">
+    <h3>LABORATORY RESEARCH REPORT</h3>
+    <p>No compound available for examination.</p>
+    <p>First complete a supported simulation in the laboratory.</p>
+   </div>
+
+  </div>
+
+  <div style="margin-top:15px">
+   <button onclick="examine()">🔬 ANALYSE COMPOUND</button>
+   <button onclick="saveCompound()">📚 SAVE TO JOURNAL</button>
+  </div>
+ </div>
+
+</section>
+
+<!-- JOURNAL -->
+
+<section id="journal" class="page">
+
+ <div class="panel">
+  <h2>📚 Research Journal</h2>
+  <p>Your discovered compounds are saved in this digital laboratory notebook.</p>
+
+  <div id="journalList" class="journal-grid">
+   No compounds discovered yet.
+  </div>
+
+  <button class="danger" onclick="clearJournal()" style="margin-top:15px">
+   Clear Journal
+  </button>
+ </div>
+
+</section>
+
+<!-- QUIZ -->
+
+<section id="quiz" class="page">
+
+ <div class="panel">
+  <h2>🧠 Chemistry Challenge Room</h2>
+  <p>Test your knowledge of elements and compounds.</p>
+
+  <h3 id="quizProgress">Question 1</h3>
+  <h2 id="question">Loading question...</h2>
+
+  <div id="options"></div>
+
+  <div id="quizFeedback"></div>
+
+  <h3>Score: <span id="score">0</span></h3>
+
+  <button onclick="nextQuestion()" id="nextQuestion" disabled>
+   Next Question →
+  </button>
+
+  <button onclick="restartQuiz()" class="secondary">
+   Restart Quiz
+  </button>
+ </div>
+
+</section>
+
+
+
+<!-- SIMULATION LIBRARY -->
+<section id="simulations" class="page">
+ <div class="panel">
+  <h2>🧬 Simulation Library</h2>
+  <p>Browse the original 500 virtual formation models plus 1,000 additional formula and properties learning scenarios. All entries are offline educational references, not laboratory procedures or verified predictions of what happens when substances are mixed.</p>
+  <div class="sim-library-meta">
+   <span id="simulationTotal">1,500 learning scenarios</span>
+   <span>500 formation-reference models</span>
+   <span>500 formula-analysis scenarios</span>
+   <span>500 properties-explorer scenarios</span>
+  </div>
+  <div class="sim-library-toolbar">
+   <input id="simulationSearch" type="search" placeholder="Search compound, formula or element..." oninput="renderSimulationLibrary(1)">
+   <select id="simulationMode" onchange="renderSimulationLibrary(1)">
+    <option value="all">All scenario types</option>
+    <option value="formation">Formation-reference models</option>
+    <option value="formula">Formula analysis</option>
+    <option value="properties">Properties explorer</option>
+   </select>
+  </div>
+  <div id="simulationGrid" class="simulation-grid"></div>
+  <div id="simulationEmpty">No scenarios match this search. Try another term.</div>
+  <div class="sim-pagination">
+   <button id="simPrev" onclick="changeSimulationPage(-1)">← Previous</button>
+   <span id="simPageLabel">Page 1</span>
+   <button id="simNext" onclick="changeSimulationPage(1)">Next →</button>
+  </div>
+  <p class="muted">Scientific note: the catalogue is a curated educational reference set. The formula-analysis and properties scenarios reuse those entries for different learning tasks; they are not additional experimentally validated reactions.</p>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ PERIODIC LAB 2.0 | DIGITAL CHEMISTRY EDUCATION | 1,500 LEARNING SCENARIOS
+ <p>70+ symbolic examples are for classroom learning only. Some listed substances and reactions are hazardous in real life; do not attempt to make, handle, or mix chemicals. The game provides no laboratory procedures.</p>
+</footer>
+
+<script>
+
+// ====================================
+// 1. ELEMENT DATABASE - ALL 118
+// ====================================
+
+const raw = `
+H|Hydrogen|1,He|Helium|2,Li|Lithium|3,Be|Beryllium|4,
+B|Boron|5,C|Carbon|6,N|Nitrogen|7,O|Oxygen|8,
+F|Fluorine|9,Ne|Neon|10,Na|Sodium|11,Mg|Magnesium|12,
+Al|Aluminium|13,Si|Silicon|14,P|Phosphorus|15,S|Sulfur|16,
+Cl|Chlorine|17,Ar|Argon|18,K|Potassium|19,Ca|Calcium|20,
+Sc|Scandium|21,Ti|Titanium|22,V|Vanadium|23,Cr|Chromium|24,
+Mn|Manganese|25,Fe|Iron|26,Co|Cobalt|27,Ni|Nickel|28,
+Cu|Copper|29,Zn|Zinc|30,Ga|Gallium|31,Ge|Germanium|32,
+As|Arsenic|33,Se|Selenium|34,Br|Bromine|35,Kr|Krypton|36,
+Rb|Rubidium|37,Sr|Strontium|38,Y|Yttrium|39,Zr|Zirconium|40,
+Nb|Niobium|41,Mo|Molybdenum|42,Tc|Technetium|43,Ru|Ruthenium|44,
+Rh|Rhodium|45,Pd|Palladium|46,Ag|Silver|47,Cd|Cadmium|48,
+In|Indium|49,Sn|Tin|50,Sb|Antimony|51,Te|Tellurium|52,
+I|Iodine|53,Xe|Xenon|54,Cs|Caesium|55,Ba|Barium|56,
+La|Lanthanum|57,Ce|Cerium|58,Pr|Praseodymium|59,Nd|Neodymium|60,
+Pm|Promethium|61,Sm|Samarium|62,Eu|Europium|63,Gd|Gadolinium|64,
+Tb|Terbium|65,Dy|Dysprosium|66,Ho|Holmium|67,Er|Erbium|68,
+Tm|Thulium|69,Yb|Ytterbium|70,Lu|Lutetium|71,Hf|Hafnium|72,
+Ta|Tantalum|73,W|Tungsten|74,Re|Rhenium|75,Os|Osmium|76,
+Ir|Iridium|77,Pt|Platinum|78,Au|Gold|79,Hg|Mercury|80,
+Tl|Thallium|81,Pb|Lead|82,Bi|Bismuth|83,Po|Polonium|84,
+At|Astatine|85,Rn|Radon|86,Fr|Francium|87,Ra|Radium|88,
+Ac|Actinium|89,Th|Thorium|90,Pa|Protactinium|91,U|Uranium|92,
+Np|Neptunium|93,Pu|Plutonium|94,Am|Americium|95,Cm|Curium|96,
+Bk|Berkelium|97,Cf|Californium|98,Es|Einsteinium|99,Fm|Fermium|100,
+Md|Mendelevium|101,No|Nobelium|102,Lr|Lawrencium|103,
+Rf|Rutherfordium|104,Db|Dubnium|105,Sg|Seaborgium|106,
+Bh|Bohrium|107,Hs|Hassium|108,Mt|Meitnerium|109,
+Ds|Darmstadtium|110,Rg|Roentgenium|111,Cn|Copernicium|112,
+Nh|Nihonium|113,Fl|Flerovium|114,Mc|Moscovium|115,
+Lv|Livermorium|116,Ts|Tennessine|117,Og|Oganesson|118
+`;
+
+const elements = raw.split(",").map(item=>{
+ const [symbol,name,num]=item.trim().split("|");
+ return {symbol,name,number:Number(num)};
+});
+
+const elementMap = Object.fromEntries(elements.map(e=>[e.symbol,e]));
+
+const groups = {
+ alkali:[3,11,19,37,55,87],
+ alkaline:[4,12,20,38,56,88],
+ halogen:[9,17,35,53,85,117],
+ noble:[2,10,18,36,54,86,118],
+ metalloid:[5,14,32,33,51,52,84],
+ nonmetal:[1,6,7,8,15,16,34],
+ lanthanide:Array.from({length:15},(_,i)=>57+i),
+ actinide:Array.from({length:15},(_,i)=>89+i)
+};
+
+function category(n) {
+ if(groups.alkali.includes(n)) return "alkali";
+ if(groups.alkaline.includes(n)) return "alkaline";
+ if(groups.halogen.includes(n)) return "halogen";
+ if(groups.noble.includes(n)) return "noble";
+ if(groups.metalloid.includes(n)) return "metalloid";
+ if(groups.nonmetal.includes(n)) return "nonmetal";
+ if(groups.lanthanide.includes(n)) return "lanthanide";
+ if(groups.actinide.includes(n)) return "actinide";
+ if((n>=21&&n<=30)||(n>=39&&n<=48)||(n>=72&&n<=80)||(n>=104&&n<=112)) return "transition";
+ return "post";
+}
+
+const descriptions = {
+ alkali:"Alkali metal",
+ alkaline:"Alkaline earth metal",
+ transition:"Transition metal",
+ post:"Post-transition metal",
+ metalloid:"Metalloid",
+ nonmetal:"Nonmetal",
+ halogen:"Halogen",
+ noble:"Noble gas",
+ lanthanide:"Lanthanide",
+ actinide:"Actinide"
+};
+
+function elementDescription(e) {
+ return `
+ <b>${e.name} (${e.symbol})</b><br>
+ Atomic number: ${e.number}<br>
+ Category: ${descriptions[category(e.number)]}<br>
+ Periodic table family: ${category(e.number)}<br>
+ `;
+}
+
+// ====================================
+// 2. PERIODIC TABLE LAYOUT
+// ====================================
+
+const positions = [
+ ["H",1,1],["He",1,18],
+ ["Li",2,1],["Be",2,2],["B",2,13],["C",2,14],["N",2,15],["O",2,16],["F",2,17],["Ne",2,18],
+ ["Na",3,1],["Mg",3,2],["Al",3,13],["Si",3,14],["P",3,15],["S",3,16],["Cl",3,17],["Ar",3,18],
+ ["K",4,1],["Ca",4,2],["Sc",4,3],["Ti",4,4],["V",4,5],["Cr",4,6],["Mn",4,7],["Fe",4,8],["Co",4,9],["Ni",4,10],["Cu",4,11],["Zn",4,12],["Ga",4,13],["Ge",4,14],["As",4,15],["Se",4,16],["Br",4,17],["Kr",4,18],
+ ["Rb",5,1],["Sr",5,2],["Y",5,3],["Zr",5,4],["Nb",5,5],["Mo",5,6],["Tc",5,7],["Ru",5,8],["Rh",5,9],["Pd",5,10],["Ag",5,11],["Cd",5,12],["In",5,13],["Sn",5,14],["Sb",5,15],["Te",5,16],["I",5,17],["Xe",5,18],
+ ["Cs",6,1],["Ba",6,2],["La",6,3],["Hf",6,4],["Ta",6,5],["W",6,6],["Re",6,7],["Os",6,8],["Ir",6,9],["Pt",6,10],["Au",6,11],["Hg",6,12],["Tl",6,13],["Pb",6,14],["Bi",6,15],["Po",6,16],["At",6,17],["Rn",6,18],
+ ["Fr",7,1],["Ra",7,2],["Ac",7,3],["Rf",7,4],["Db",7,5],["Sg",7,6],["Bh",7,7],["Hs",7,8],["Mt",7,9],["Ds",7,10],["Rg",7,11],["Cn",7,12],["Nh",7,13],["Fl",7,14],["Mc",7,15],["Lv",7,16],["Ts",7,17],["Og",7,18]
+];
+
+function createCard(e) {
+ const el=document.createElement("div");
+ el.className="element "+category(e.number);
+ el.dataset.symbol=e.symbol;
+ el.draggable=true;
+ el.innerHTML=`
+ <span class="num">${e.number}</span>
+ <strong>${e.symbol}</strong>
+ <small>${e.name}</small>`;
+
+ el.addEventListener("dragstart",ev=>{
+  ev.dataTransfer.setData("symbol",e.symbol);
+ });
+
+ el.addEventListener("click",()=>{
+  showElementInfo(e);
+  focusedSymbol=e.symbol;
+  highlightBondingElements();
+  addElement(e.symbol);
+ });
+
+ return el;
+}
+
+function buildPeriodic() {
+ const main=document.getElementById("mainElements");
+ main.style.gridTemplateRows="repeat(7,58px)";
+ main.innerHTML="";
+
+ positions.forEach(([symbol,row,col])=>{
+  const e=elementMap[symbol];
+  const card=createCard(e);
+  card.style.gridRow=row;
+  card.style.gridColumn=col;
+  main.appendChild(card);
+ });
+
+ const extra=document.getElementById("extraElements");
+ extra.style.gridTemplateColumns="repeat(15,minmax(25px,1fr))";
+ extra.innerHTML="";
+
+ elements.filter(e=>category(e.number)==="lanthanide"||
+ category(e.number)==="actinide").forEach(e=>{
+  extra.appendChild(createCard(e));
+ });
+ if(window.labReady) highlightBondingElements();
+}
+
+function renderElements(targetId,searchId,filterId) {
+ const target=document.getElementById(targetId);
+ const search=document.getElementById(searchId).value.toLowerCase();
+ const filter=document.getElementById(filterId).value;
+
+ target.innerHTML="";
+
+ elements.filter(e=>{
+  return (e.name.toLowerCase().includes(search)||
+   e.symbol.toLowerCase().includes(search)) &&
+   (filter==="all"||category(e.number)===filter);
+ }).forEach(e=>target.appendChild(createCard(e)));
+ if(window.labReady) highlightBondingElements();
+}
+
+
+// Offline reference catalogue: 500 distinct binary-compound records.
+// This is a reference index; the reaction chamber still simulates only its
+// separately registered reaction pairs.
+const compoundCatalog = [{"formula":"H₂O","name":"Water","family":"Simulator compound"},{"formula":"CO₂","name":"Carbon dioxide","family":"Simulator compound"},{"formula":"CS₂","name":"Carbon disulfide","family":"Simulator compound"},{"formula":"MgO","name":"Magnesium oxide","family":"Simulator compound"},{"formula":"Fe₂O₃","name":"Iron(III) oxide","family":"Simulator compound"},{"formula":"CuO","name":"Copper(II) oxide","family":"Simulator compound"},{"formula":"CaO","name":"Calcium oxide","family":"Simulator compound"},{"formula":"Al₂O₃","name":"Aluminium oxide","family":"Simulator compound"},{"formula":"ZnO","name":"Zinc oxide","family":"Simulator compound"},{"formula":"SiO₂","name":"Silicon dioxide","family":"Simulator compound"},{"formula":"SO₂","name":"Sulfur dioxide","family":"Simulator compound"},{"formula":"P₄O₁₀","name":"Phosphorus pentoxide","family":"Simulator compound"},{"formula":"NO","name":"Nitrogen monoxide","family":"Simulator compound"},{"formula":"SnO₂","name":"Tin(IV) oxide","family":"Simulator compound"},{"formula":"MnO₂","name":"Manganese(IV) oxide","family":"Simulator compound"},{"formula":"Cr₂O₃","name":"Chromium(III) oxide","family":"Simulator compound"},{"formula":"NiO","name":"Nickel(II) oxide","family":"Simulator compound"},{"formula":"CoO","name":"Cobalt(II) oxide","family":"Simulator compound"},{"formula":"BaO","name":"Barium oxide","family":"Simulator compound"},{"formula":"SrO","name":"Strontium oxide","family":"Simulator compound"},{"formula":"Li₂O","name":"Lithium oxide","family":"Simulator compound"},{"formula":"Na₂O","name":"Sodium oxide","family":"Simulator compound"},{"formula":"K₂O","name":"Potassium oxide","family":"Simulator compound"},{"formula":"BeO","name":"Beryllium oxide","family":"Simulator compound"},{"formula":"TiO₂","name":"Titanium dioxide","family":"Simulator compound"},{"formula":"V₂O₅","name":"Vanadium(V) oxide","family":"Simulator compound"},{"formula":"MoO₃","name":"Molybdenum trioxide","family":"Simulator compound"},{"formula":"WO₃","name":"Tungsten trioxide","family":"Simulator compound"},{"formula":"Ag₂O","name":"Silver(I) oxide","family":"Simulator compound"},{"formula":"HgO","name":"Mercury(II) oxide","family":"Simulator compound"},{"formula":"FeS","name":"Iron(II) sulfide","family":"Simulator compound"},{"formula":"ZnS","name":"Zinc sulfide","family":"Simulator compound"},{"formula":"CuS","name":"Copper(II) sulfide","family":"Simulator compound"},{"formula":"MgS","name":"Magnesium sulfide","family":"Simulator compound"},{"formula":"CaS","name":"Calcium sulfide","family":"Simulator compound"},{"formula":"Al₂S₃","name":"Aluminium sulfide","family":"Simulator compound"},{"formula":"PbS","name":"Lead(II) sulfide","family":"Simulator compound"},{"formula":"SnS","name":"Tin(II) sulfide","family":"Simulator compound"},{"formula":"Ag₂S","name":"Silver sulfide","family":"Simulator compound"},{"formula":"MnS","name":"Manganese(II) sulfide","family":"Simulator compound"},{"formula":"NaCl","name":"Sodium chloride","family":"Simulator compound"},{"formula":"KCl","name":"Potassium chloride","family":"Simulator compound"},{"formula":"LiCl","name":"Lithium chloride","family":"Simulator compound"},{"formula":"MgCl₂","name":"Magnesium chloride","family":"Simulator compound"},{"formula":"CaCl₂","name":"Calcium chloride","family":"Simulator compound"},{"formula":"AlCl₃","name":"Aluminium chloride","family":"Simulator compound"},{"formula":"FeCl₃","name":"Iron(III) chloride","family":"Simulator compound"},{"formula":"CuCl₂","name":"Copper(II) chloride","family":"Simulator compound"},{"formula":"ZnCl₂","name":"Zinc chloride","family":"Simulator compound"},{"formula":"AgCl","name":"Silver chloride","family":"Simulator compound"},{"formula":"HCl","name":"Hydrogen chloride","family":"Simulator compound"},{"formula":"H₂S","name":"Hydrogen sulfide","family":"Simulator compound"},{"formula":"CH₄","name":"Methane","family":"Simulator compound"},{"formula":"SiC","name":"Silicon carbide","family":"Simulator compound"},{"formula":"BN","name":"Boron nitride","family":"Simulator compound"},{"formula":"Mg₃N₂","name":"Magnesium nitride","family":"Simulator compound"},{"formula":"Ca₃N₂","name":"Calcium nitride","family":"Simulator compound"},{"formula":"AlN","name":"Aluminium nitride","family":"Simulator compound"},{"formula":"Si₃N₄","name":"Silicon nitride","family":"Simulator compound"},{"formula":"PCl₃","name":"Phosphorus trichloride","family":"Simulator compound"},{"formula":"LiF","name":"Lithium(I) fluoride","family":"Halide"},{"formula":"LiBr","name":"Lithium(I) bromide","family":"Halide"},{"formula":"LiI","name":"Lithium(I) iodide","family":"Halide"},{"formula":"NaF","name":"Sodium(I) fluoride","family":"Halide"},{"formula":"NaBr","name":"Sodium(I) bromide","family":"Halide"},{"formula":"NaI","name":"Sodium(I) iodide","family":"Halide"},{"formula":"KF","name":"Potassium(I) fluoride","family":"Halide"},{"formula":"KBr","name":"Potassium(I) bromide","family":"Halide"},{"formula":"KI","name":"Potassium(I) iodide","family":"Halide"},{"formula":"RbF","name":"Rubidium(I) fluoride","family":"Halide"},{"formula":"RbCl","name":"Rubidium(I) chloride","family":"Halide"},{"formula":"RbBr","name":"Rubidium(I) bromide","family":"Halide"},{"formula":"RbI","name":"Rubidium(I) iodide","family":"Halide"},{"formula":"CsF","name":"Caesium(I) fluoride","family":"Halide"},{"formula":"CsCl","name":"Caesium(I) chloride","family":"Halide"},{"formula":"CsBr","name":"Caesium(I) bromide","family":"Halide"},{"formula":"CsI","name":"Caesium(I) iodide","family":"Halide"},{"formula":"BeF₂","name":"Beryllium(II) fluoride","family":"Halide"},{"formula":"BeCl₂","name":"Beryllium(II) chloride","family":"Halide"},{"formula":"BeBr₂","name":"Beryllium(II) bromide","family":"Halide"},{"formula":"BeI₂","name":"Beryllium(II) iodide","family":"Halide"},{"formula":"MgF₂","name":"Magnesium(II) fluoride","family":"Halide"},{"formula":"MgBr₂","name":"Magnesium(II) bromide","family":"Halide"},{"formula":"MgI₂","name":"Magnesium(II) iodide","family":"Halide"},{"formula":"CaF₂","name":"Calcium(II) fluoride","family":"Halide"},{"formula":"CaBr₂","name":"Calcium(II) bromide","family":"Halide"},{"formula":"CaI₂","name":"Calcium(II) iodide","family":"Halide"},{"formula":"SrF₂","name":"Strontium(II) fluoride","family":"Halide"},{"formula":"SrCl₂","name":"Strontium(II) chloride","family":"Halide"},{"formula":"SrBr₂","name":"Strontium(II) bromide","family":"Halide"},{"formula":"SrI₂","name":"Strontium(II) iodide","family":"Halide"},{"formula":"BaF₂","name":"Barium(II) fluoride","family":"Halide"},{"formula":"BaCl₂","name":"Barium(II) chloride","family":"Halide"},{"formula":"BaBr₂","name":"Barium(II) bromide","family":"Halide"},{"formula":"BaI₂","name":"Barium(II) iodide","family":"Halide"},{"formula":"AlF₃","name":"Aluminium(III) fluoride","family":"Halide"},{"formula":"AlBr₃","name":"Aluminium(III) bromide","family":"Halide"},{"formula":"AlI₃","name":"Aluminium(III) iodide","family":"Halide"},{"formula":"GaF₃","name":"Gallium(III) fluoride","family":"Halide"},{"formula":"GaCl₃","name":"Gallium(III) chloride","family":"Halide"},{"formula":"GaBr₃","name":"Gallium(III) bromide","family":"Halide"},{"formula":"GaI₃","name":"Gallium(III) iodide","family":"Halide"},{"formula":"InF₃","name":"Indium(III) fluoride","family":"Halide"},{"formula":"InCl₃","name":"Indium(III) chloride","family":"Halide"},{"formula":"InBr₃","name":"Indium(III) bromide","family":"Halide"},{"formula":"InI₃","name":"Indium(III) iodide","family":"Halide"},{"formula":"ScF₃","name":"Scandium(III) fluoride","family":"Halide"},{"formula":"ScCl₃","name":"Scandium(III) chloride","family":"Halide"},{"formula":"ScBr₃","name":"Scandium(III) bromide","family":"Halide"},{"formula":"ScI₃","name":"Scandium(III) iodide","family":"Halide"},{"formula":"YF₃","name":"Yttrium(III) fluoride","family":"Halide"},{"formula":"YCl₃","name":"Yttrium(III) chloride","family":"Halide"},{"formula":"YBr₃","name":"Yttrium(III) bromide","family":"Halide"},{"formula":"YI₃","name":"Yttrium(III) iodide","family":"Halide"},{"formula":"LaF₃","name":"Lanthanum(III) fluoride","family":"Halide"},{"formula":"LaCl₃","name":"Lanthanum(III) chloride","family":"Halide"},{"formula":"LaBr₃","name":"Lanthanum(III) bromide","family":"Halide"},{"formula":"LaI₃","name":"Lanthanum(III) iodide","family":"Halide"},{"formula":"CeF₃","name":"Cerium(III) fluoride","family":"Halide"},{"formula":"CeCl₃","name":"Cerium(III) chloride","family":"Halide"},{"formula":"CeBr₃","name":"Cerium(III) bromide","family":"Halide"},{"formula":"CeI₃","name":"Cerium(III) iodide","family":"Halide"},{"formula":"PrF₃","name":"Praseodymium(III) fluoride","family":"Halide"},{"formula":"PrCl₃","name":"Praseodymium(III) chloride","family":"Halide"},{"formula":"PrBr₃","name":"Praseodymium(III) bromide","family":"Halide"},{"formula":"PrI₃","name":"Praseodymium(III) iodide","family":"Halide"},{"formula":"NdF₃","name":"Neodymium(III) fluoride","family":"Halide"},{"formula":"NdCl₃","name":"Neodymium(III) chloride","family":"Halide"},{"formula":"NdBr₃","name":"Neodymium(III) bromide","family":"Halide"},{"formula":"NdI₃","name":"Neodymium(III) iodide","family":"Halide"},{"formula":"SmF₃","name":"Samarium(III) fluoride","family":"Halide"},{"formula":"SmCl₃","name":"Samarium(III) chloride","family":"Halide"},{"formula":"SmBr₃","name":"Samarium(III) bromide","family":"Halide"},{"formula":"SmI₃","name":"Samarium(III) iodide","family":"Halide"},{"formula":"EuF₃","name":"Europium(III) fluoride","family":"Halide"},{"formula":"EuCl₃","name":"Europium(III) chloride","family":"Halide"},{"formula":"EuBr₃","name":"Europium(III) bromide","family":"Halide"},{"formula":"EuI₃","name":"Europium(III) iodide","family":"Halide"},{"formula":"GdF₃","name":"Gadolinium(III) fluoride","family":"Halide"},{"formula":"GdCl₃","name":"Gadolinium(III) chloride","family":"Halide"},{"formula":"GdBr₃","name":"Gadolinium(III) bromide","family":"Halide"},{"formula":"GdI₃","name":"Gadolinium(III) iodide","family":"Halide"},{"formula":"TbF₃","name":"Terbium(III) fluoride","family":"Halide"},{"formula":"TbCl₃","name":"Terbium(III) chloride","family":"Halide"},{"formula":"TbBr₃","name":"Terbium(III) bromide","family":"Halide"},{"formula":"TbI₃","name":"Terbium(III) iodide","family":"Halide"},{"formula":"DyF₃","name":"Dysprosium(III) fluoride","family":"Halide"},{"formula":"DyCl₃","name":"Dysprosium(III) chloride","family":"Halide"},{"formula":"DyBr₃","name":"Dysprosium(III) bromide","family":"Halide"},{"formula":"DyI₃","name":"Dysprosium(III) iodide","family":"Halide"},{"formula":"HoF₃","name":"Holmium(III) fluoride","family":"Halide"},{"formula":"HoCl₃","name":"Holmium(III) chloride","family":"Halide"},{"formula":"HoBr₃","name":"Holmium(III) bromide","family":"Halide"},{"formula":"HoI₃","name":"Holmium(III) iodide","family":"Halide"},{"formula":"ErF₃","name":"Erbium(III) fluoride","family":"Halide"},{"formula":"ErCl₃","name":"Erbium(III) chloride","family":"Halide"},{"formula":"ErBr₃","name":"Erbium(III) bromide","family":"Halide"},{"formula":"ErI₃","name":"Erbium(III) iodide","family":"Halide"},{"formula":"TmF₃","name":"Thulium(III) fluoride","family":"Halide"},{"formula":"TmCl₃","name":"Thulium(III) chloride","family":"Halide"},{"formula":"TmBr₃","name":"Thulium(III) bromide","family":"Halide"},{"formula":"TmI₃","name":"Thulium(III) iodide","family":"Halide"},{"formula":"YbF₃","name":"Ytterbium(III) fluoride","family":"Halide"},{"formula":"YbCl₃","name":"Ytterbium(III) chloride","family":"Halide"},{"formula":"YbBr₃","name":"Ytterbium(III) bromide","family":"Halide"},{"formula":"YbI₃","name":"Ytterbium(III) iodide","family":"Halide"},{"formula":"LuF₃","name":"Lutetium(III) fluoride","family":"Halide"},{"formula":"LuCl₃","name":"Lutetium(III) chloride","family":"Halide"},{"formula":"LuBr₃","name":"Lutetium(III) bromide","family":"Halide"},{"formula":"LuI₃","name":"Lutetium(III) iodide","family":"Halide"},{"formula":"TiF₄","name":"Titanium(IV) fluoride","family":"Halide"},{"formula":"TiCl₄","name":"Titanium(IV) chloride","family":"Halide"},{"formula":"TiBr₄","name":"Titanium(IV) bromide","family":"Halide"},{"formula":"TiI₄","name":"Titanium(IV) iodide","family":"Halide"},{"formula":"ZrF₄","name":"Zirconium(IV) fluoride","family":"Halide"},{"formula":"ZrCl₄","name":"Zirconium(IV) chloride","family":"Halide"},{"formula":"ZrBr₄","name":"Zirconium(IV) bromide","family":"Halide"},{"formula":"ZrI₄","name":"Zirconium(IV) iodide","family":"Halide"},{"formula":"HfF₄","name":"Hafnium(IV) fluoride","family":"Halide"},{"formula":"HfCl₄","name":"Hafnium(IV) chloride","family":"Halide"},{"formula":"HfBr₄","name":"Hafnium(IV) bromide","family":"Halide"},{"formula":"HfI₄","name":"Hafnium(IV) iodide","family":"Halide"},{"formula":"VF₅","name":"Vanadium(V) fluoride","family":"Halide"},{"formula":"VCl₅","name":"Vanadium(V) chloride","family":"Halide"},{"formula":"VBr₅","name":"Vanadium(V) bromide","family":"Halide"},{"formula":"VI₅","name":"Vanadium(V) iodide","family":"Halide"},{"formula":"NbF₅","name":"Niobium(V) fluoride","family":"Halide"},{"formula":"NbCl₅","name":"Niobium(V) chloride","family":"Halide"},{"formula":"NbBr₅","name":"Niobium(V) bromide","family":"Halide"},{"formula":"NbI₅","name":"Niobium(V) iodide","family":"Halide"},{"formula":"TaF₅","name":"Tantalum(V) fluoride","family":"Halide"},{"formula":"TaCl₅","name":"Tantalum(V) chloride","family":"Halide"},{"formula":"TaBr₅","name":"Tantalum(V) bromide","family":"Halide"},{"formula":"TaI₅","name":"Tantalum(V) iodide","family":"Halide"},{"formula":"CrF₃","name":"Chromium(III) fluoride","family":"Halide"},{"formula":"CrCl₃","name":"Chromium(III) chloride","family":"Halide"},{"formula":"CrBr₃","name":"Chromium(III) bromide","family":"Halide"},{"formula":"CrI₃","name":"Chromium(III) iodide","family":"Halide"},{"formula":"MoF₆","name":"Molybdenum(VI) fluoride","family":"Halide"},{"formula":"MoCl₆","name":"Molybdenum(VI) chloride","family":"Halide"},{"formula":"MoBr₆","name":"Molybdenum(VI) bromide","family":"Halide"},{"formula":"MoI₆","name":"Molybdenum(VI) iodide","family":"Halide"},{"formula":"WF₆","name":"Tungsten(VI) fluoride","family":"Halide"},{"formula":"WCl₆","name":"Tungsten(VI) chloride","family":"Halide"},{"formula":"WBr₆","name":"Tungsten(VI) bromide","family":"Halide"},{"formula":"WI₆","name":"Tungsten(VI) iodide","family":"Halide"},{"formula":"MnF₂","name":"Manganese(II) fluoride","family":"Halide"},{"formula":"MnCl₂","name":"Manganese(II) chloride","family":"Halide"},{"formula":"MnBr₂","name":"Manganese(II) bromide","family":"Halide"},{"formula":"MnI₂","name":"Manganese(II) iodide","family":"Halide"},{"formula":"FeF₃","name":"Iron(III) fluoride","family":"Halide"},{"formula":"FeBr₃","name":"Iron(III) bromide","family":"Halide"},{"formula":"FeI₃","name":"Iron(III) iodide","family":"Halide"},{"formula":"CoF₂","name":"Cobalt(II) fluoride","family":"Halide"},{"formula":"CoCl₂","name":"Cobalt(II) chloride","family":"Halide"},{"formula":"CoBr₂","name":"Cobalt(II) bromide","family":"Halide"},{"formula":"CoI₂","name":"Cobalt(II) iodide","family":"Halide"},{"formula":"NiF₂","name":"Nickel(II) fluoride","family":"Halide"},{"formula":"NiCl₂","name":"Nickel(II) chloride","family":"Halide"},{"formula":"NiBr₂","name":"Nickel(II) bromide","family":"Halide"},{"formula":"NiI₂","name":"Nickel(II) iodide","family":"Halide"},{"formula":"CuF₂","name":"Copper(II) fluoride","family":"Halide"},{"formula":"CuBr₂","name":"Copper(II) bromide","family":"Halide"},{"formula":"CuI₂","name":"Copper(II) iodide","family":"Halide"},{"formula":"ZnF₂","name":"Zinc(II) fluoride","family":"Halide"},{"formula":"ZnBr₂","name":"Zinc(II) bromide","family":"Halide"},{"formula":"ZnI₂","name":"Zinc(II) iodide","family":"Halide"},{"formula":"CdF₂","name":"Cadmium(II) fluoride","family":"Halide"},{"formula":"CdCl₂","name":"Cadmium(II) chloride","family":"Halide"},{"formula":"CdBr₂","name":"Cadmium(II) bromide","family":"Halide"},{"formula":"CdI₂","name":"Cadmium(II) iodide","family":"Halide"},{"formula":"HgF₂","name":"Mercury(II) fluoride","family":"Halide"},{"formula":"HgCl₂","name":"Mercury(II) chloride","family":"Halide"},{"formula":"HgBr₂","name":"Mercury(II) bromide","family":"Halide"},{"formula":"HgI₂","name":"Mercury(II) iodide","family":"Halide"},{"formula":"AgF","name":"Silver(I) fluoride","family":"Halide"},{"formula":"AgBr","name":"Silver(I) bromide","family":"Halide"},{"formula":"AgI","name":"Silver(I) iodide","family":"Halide"},{"formula":"AuF₃","name":"Gold(III) fluoride","family":"Halide"},{"formula":"AuCl₃","name":"Gold(III) chloride","family":"Halide"},{"formula":"AuBr₃","name":"Gold(III) bromide","family":"Halide"},{"formula":"AuI₃","name":"Gold(III) iodide","family":"Halide"},{"formula":"SnF₄","name":"Tin(IV) fluoride","family":"Halide"},{"formula":"SnCl₄","name":"Tin(IV) chloride","family":"Halide"},{"formula":"SnBr₄","name":"Tin(IV) bromide","family":"Halide"},{"formula":"SnI₄","name":"Tin(IV) iodide","family":"Halide"},{"formula":"PbF₂","name":"Lead(II) fluoride","family":"Halide"},{"formula":"PbCl₂","name":"Lead(II) chloride","family":"Halide"},{"formula":"PbBr₂","name":"Lead(II) bromide","family":"Halide"},{"formula":"PbI₂","name":"Lead(II) iodide","family":"Halide"},{"formula":"BiF₃","name":"Bismuth(III) fluoride","family":"Halide"},{"formula":"BiCl₃","name":"Bismuth(III) chloride","family":"Halide"},{"formula":"BiBr₃","name":"Bismuth(III) bromide","family":"Halide"},{"formula":"BiI₃","name":"Bismuth(III) iodide","family":"Halide"},{"formula":"SbF₃","name":"Antimony(III) fluoride","family":"Halide"},{"formula":"SbCl₃","name":"Antimony(III) chloride","family":"Halide"},{"formula":"SbBr₃","name":"Antimony(III) bromide","family":"Halide"},{"formula":"SbI₃","name":"Antimony(III) iodide","family":"Halide"},{"formula":"AsF₃","name":"Arsenic(III) fluoride","family":"Halide"},{"formula":"AsCl₃","name":"Arsenic(III) chloride","family":"Halide"},{"formula":"AsBr₃","name":"Arsenic(III) bromide","family":"Halide"},{"formula":"AsI₃","name":"Arsenic(III) iodide","family":"Halide"},{"formula":"GeF₄","name":"Germanium(IV) fluoride","family":"Halide"},{"formula":"GeCl₄","name":"Germanium(IV) chloride","family":"Halide"},{"formula":"GeBr₄","name":"Germanium(IV) bromide","family":"Halide"},{"formula":"GeI₄","name":"Germanium(IV) iodide","family":"Halide"},{"formula":"SiF₄","name":"Silicon(IV) fluoride","family":"Halide"},{"formula":"SiCl₄","name":"Silicon(IV) chloride","family":"Halide"},{"formula":"SiBr₄","name":"Silicon(IV) bromide","family":"Halide"},{"formula":"SiI₄","name":"Silicon(IV) iodide","family":"Halide"},{"formula":"BF₃","name":"Boron(III) fluoride","family":"Halide"},{"formula":"BCl₃","name":"Boron(III) chloride","family":"Halide"},{"formula":"BBr₃","name":"Boron(III) bromide","family":"Halide"},{"formula":"BI₃","name":"Boron(III) iodide","family":"Halide"},{"formula":"PtF₄","name":"Platinum(IV) fluoride","family":"Halide"},{"formula":"PtCl₄","name":"Platinum(IV) chloride","family":"Halide"},{"formula":"PtBr₄","name":"Platinum(IV) bromide","family":"Halide"},{"formula":"PtI₄","name":"Platinum(IV) iodide","family":"Halide"},{"formula":"PdF₂","name":"Palladium(II) fluoride","family":"Halide"},{"formula":"PdCl₂","name":"Palladium(II) chloride","family":"Halide"},{"formula":"PdBr₂","name":"Palladium(II) bromide","family":"Halide"},{"formula":"PdI₂","name":"Palladium(II) iodide","family":"Halide"},{"formula":"RhF₃","name":"Rhodium(III) fluoride","family":"Halide"},{"formula":"RhCl₃","name":"Rhodium(III) chloride","family":"Halide"},{"formula":"RhBr₃","name":"Rhodium(III) bromide","family":"Halide"},{"formula":"RhI₃","name":"Rhodium(III) iodide","family":"Halide"},{"formula":"RuF₄","name":"Ruthenium(IV) fluoride","family":"Halide"},{"formula":"RuCl₄","name":"Ruthenium(IV) chloride","family":"Halide"},{"formula":"RuBr₄","name":"Ruthenium(IV) bromide","family":"Halide"},{"formula":"RuI₄","name":"Ruthenium(IV) iodide","family":"Halide"},{"formula":"OsF₄","name":"Osmium(IV) fluoride","family":"Halide"},{"formula":"OsCl₄","name":"Osmium(IV) chloride","family":"Halide"},{"formula":"OsBr₄","name":"Osmium(IV) bromide","family":"Halide"},{"formula":"OsI₄","name":"Osmium(IV) iodide","family":"Halide"},{"formula":"IrF₄","name":"Iridium(IV) fluoride","family":"Halide"},{"formula":"IrCl₄","name":"Iridium(IV) chloride","family":"Halide"},{"formula":"IrBr₄","name":"Iridium(IV) bromide","family":"Halide"},{"formula":"IrI₄","name":"Iridium(IV) iodide","family":"Halide"},{"formula":"ThF₄","name":"Thorium(IV) fluoride","family":"Halide"},{"formula":"ThCl₄","name":"Thorium(IV) chloride","family":"Halide"},{"formula":"ThBr₄","name":"Thorium(IV) bromide","family":"Halide"},{"formula":"ThI₄","name":"Thorium(IV) iodide","family":"Halide"},{"formula":"UF₄","name":"Uranium(IV) fluoride","family":"Halide"},{"formula":"UCl₄","name":"Uranium(IV) chloride","family":"Halide"},{"formula":"UBr₄","name":"Uranium(IV) bromide","family":"Halide"},{"formula":"UI₄","name":"Uranium(IV) iodide","family":"Halide"},{"formula":"AcF₃","name":"Actinium(III) fluoride","family":"Halide"},{"formula":"AcCl₃","name":"Actinium(III) chloride","family":"Halide"},{"formula":"AcBr₃","name":"Actinium(III) bromide","family":"Halide"},{"formula":"AcI₃","name":"Actinium(III) iodide","family":"Halide"},{"formula":"B₂O₃","name":"Boron oxide","family":"Oxide"},{"formula":"Ga₂O₃","name":"Gallium oxide","family":"Oxide"},{"formula":"GeO₂","name":"Germanium oxide","family":"Oxide"},{"formula":"ZrO₂","name":"Zirconium oxide","family":"Oxide"},{"formula":"Nb₂O₅","name":"Niobium oxide","family":"Oxide"},{"formula":"CdO","name":"Cadmium oxide","family":"Oxide"},{"formula":"Sb₂O₃","name":"Antimony oxide","family":"Oxide"},{"formula":"TeO₂","name":"Tellurium oxide","family":"Oxide"},{"formula":"PtO₂","name":"Platinum oxide","family":"Oxide"},{"formula":"Au₂O₃","name":"Gold oxide","family":"Oxide"},{"formula":"PbO₂","name":"Lead oxide","family":"Oxide"},{"formula":"Bi₂O₃","name":"Bismuth oxide","family":"Oxide"},{"formula":"La₂O₃","name":"Lanthanum oxide","family":"Oxide"},{"formula":"CeO₂","name":"Cerium oxide","family":"Oxide"},{"formula":"Nd₂O₃","name":"Neodymium oxide","family":"Oxide"},{"formula":"Gd₂O₃","name":"Gadolinium oxide","family":"Oxide"},{"formula":"Dy₂O₃","name":"Dysprosium oxide","family":"Oxide"},{"formula":"ThO₂","name":"Thorium oxide","family":"Oxide"},{"formula":"UO₂","name":"Uranium oxide","family":"Oxide"},{"formula":"RuO₂","name":"Ruthenium oxide","family":"Oxide"},{"formula":"OsO₄","name":"Osmium oxide","family":"Oxide"},{"formula":"IrO₂","name":"Iridium oxide","family":"Oxide"},{"formula":"Li₂S","name":"Lithium(I) sulfide","family":"Chalcogenide"},{"formula":"Na₂S","name":"Sodium(I) sulfide","family":"Chalcogenide"},{"formula":"K₂S","name":"Potassium(I) sulfide","family":"Chalcogenide"},{"formula":"SrS","name":"Strontium(II) sulfide","family":"Chalcogenide"},{"formula":"BaS","name":"Barium(II) sulfide","family":"Chalcogenide"},{"formula":"B₂S₃","name":"Boron(III) sulfide","family":"Chalcogenide"},{"formula":"SiS₂","name":"Silicon(IV) sulfide","family":"Chalcogenide"},{"formula":"TiS₂","name":"Titanium(IV) sulfide","family":"Chalcogenide"},{"formula":"V₂S₅","name":"Vanadium(V) sulfide","family":"Chalcogenide"},{"formula":"Cr₂S₃","name":"Chromium(III) sulfide","family":"Chalcogenide"},{"formula":"MnS₂","name":"Manganese(IV) sulfide","family":"Chalcogenide"},{"formula":"Fe₂S₃","name":"Iron(III) sulfide","family":"Chalcogenide"},{"formula":"CoS","name":"Cobalt(II) sulfide","family":"Chalcogenide"},{"formula":"NiS","name":"Nickel(II) sulfide","family":"Chalcogenide"},{"formula":"Ga₂S₃","name":"Gallium(III) sulfide","family":"Chalcogenide"},{"formula":"GeS₂","name":"Germanium(IV) sulfide","family":"Chalcogenide"},{"formula":"ZrS₂","name":"Zirconium(IV) sulfide","family":"Chalcogenide"},{"formula":"Nb₂S₅","name":"Niobium(V) sulfide","family":"Chalcogenide"},{"formula":"MoS₃","name":"Molybdenum(VI) sulfide","family":"Chalcogenide"},{"formula":"CdS","name":"Cadmium(II) sulfide","family":"Chalcogenide"},{"formula":"SnS₂","name":"Tin(IV) sulfide","family":"Chalcogenide"},{"formula":"Sb₂S₃","name":"Antimony(III) sulfide","family":"Chalcogenide"},{"formula":"TeS₂","name":"Tellurium(IV) sulfide","family":"Chalcogenide"},{"formula":"WS₃","name":"Tungsten(VI) sulfide","family":"Chalcogenide"},{"formula":"PtS₂","name":"Platinum(IV) sulfide","family":"Chalcogenide"},{"formula":"Au₂S₃","name":"Gold(III) sulfide","family":"Chalcogenide"},{"formula":"HgS","name":"Mercury(II) sulfide","family":"Chalcogenide"},{"formula":"PbS₂","name":"Lead(IV) sulfide","family":"Chalcogenide"},{"formula":"Bi₂S₃","name":"Bismuth(III) sulfide","family":"Chalcogenide"},{"formula":"La₂S₃","name":"Lanthanum(III) sulfide","family":"Chalcogenide"},{"formula":"CeS₂","name":"Cerium(IV) sulfide","family":"Chalcogenide"},{"formula":"Nd₂S₃","name":"Neodymium(III) sulfide","family":"Chalcogenide"},{"formula":"Gd₂S₃","name":"Gadolinium(III) sulfide","family":"Chalcogenide"},{"formula":"Dy₂S₃","name":"Dysprosium(III) sulfide","family":"Chalcogenide"},{"formula":"ThS₂","name":"Thorium(IV) sulfide","family":"Chalcogenide"},{"formula":"US₂","name":"Uranium(IV) sulfide","family":"Chalcogenide"},{"formula":"RuS₂","name":"Ruthenium(IV) sulfide","family":"Chalcogenide"},{"formula":"OsS₄","name":"Osmium(8) sulfide","family":"Chalcogenide"},{"formula":"IrS₂","name":"Iridium(IV) sulfide","family":"Chalcogenide"},{"formula":"Li₂Se","name":"Lithium(I) selenide","family":"Chalcogenide"},{"formula":"Na₂Se","name":"Sodium(I) selenide","family":"Chalcogenide"},{"formula":"K₂Se","name":"Potassium(I) selenide","family":"Chalcogenide"},{"formula":"MgSe","name":"Magnesium(II) selenide","family":"Chalcogenide"},{"formula":"CaSe","name":"Calcium(II) selenide","family":"Chalcogenide"},{"formula":"SrSe","name":"Strontium(II) selenide","family":"Chalcogenide"},{"formula":"BaSe","name":"Barium(II) selenide","family":"Chalcogenide"},{"formula":"Al₂Se₃","name":"Aluminium(III) selenide","family":"Chalcogenide"},{"formula":"B₂Se₃","name":"Boron(III) selenide","family":"Chalcogenide"},{"formula":"SiSe₂","name":"Silicon(IV) selenide","family":"Chalcogenide"},{"formula":"TiSe₂","name":"Titanium(IV) selenide","family":"Chalcogenide"},{"formula":"V₂Se₅","name":"Vanadium(V) selenide","family":"Chalcogenide"},{"formula":"Cr₂Se₃","name":"Chromium(III) selenide","family":"Chalcogenide"},{"formula":"MnSe₂","name":"Manganese(IV) selenide","family":"Chalcogenide"},{"formula":"Fe₂Se₃","name":"Iron(III) selenide","family":"Chalcogenide"},{"formula":"CoSe","name":"Cobalt(II) selenide","family":"Chalcogenide"},{"formula":"NiSe","name":"Nickel(II) selenide","family":"Chalcogenide"},{"formula":"CuSe","name":"Copper(II) selenide","family":"Chalcogenide"},{"formula":"ZnSe","name":"Zinc(II) selenide","family":"Chalcogenide"},{"formula":"Ga₂Se₃","name":"Gallium(III) selenide","family":"Chalcogenide"},{"formula":"GeSe₂","name":"Germanium(IV) selenide","family":"Chalcogenide"},{"formula":"ZrSe₂","name":"Zirconium(IV) selenide","family":"Chalcogenide"},{"formula":"Nb₂Se₅","name":"Niobium(V) selenide","family":"Chalcogenide"},{"formula":"MoSe₃","name":"Molybdenum(VI) selenide","family":"Chalcogenide"},{"formula":"Ag₂Se","name":"Silver(I) selenide","family":"Chalcogenide"},{"formula":"CdSe","name":"Cadmium(II) selenide","family":"Chalcogenide"},{"formula":"SnSe₂","name":"Tin(IV) selenide","family":"Chalcogenide"},{"formula":"Sb₂Se₃","name":"Antimony(III) selenide","family":"Chalcogenide"},{"formula":"TeSe₂","name":"Tellurium(IV) selenide","family":"Chalcogenide"},{"formula":"WSe₃","name":"Tungsten(VI) selenide","family":"Chalcogenide"},{"formula":"PtSe₂","name":"Platinum(IV) selenide","family":"Chalcogenide"},{"formula":"Au₂Se₃","name":"Gold(III) selenide","family":"Chalcogenide"},{"formula":"HgSe","name":"Mercury(II) selenide","family":"Chalcogenide"},{"formula":"PbSe₂","name":"Lead(IV) selenide","family":"Chalcogenide"},{"formula":"Bi₂Se₃","name":"Bismuth(III) selenide","family":"Chalcogenide"},{"formula":"La₂Se₃","name":"Lanthanum(III) selenide","family":"Chalcogenide"},{"formula":"CeSe₂","name":"Cerium(IV) selenide","family":"Chalcogenide"},{"formula":"Nd₂Se₃","name":"Neodymium(III) selenide","family":"Chalcogenide"},{"formula":"Gd₂Se₃","name":"Gadolinium(III) selenide","family":"Chalcogenide"},{"formula":"Dy₂Se₃","name":"Dysprosium(III) selenide","family":"Chalcogenide"},{"formula":"ThSe₂","name":"Thorium(IV) selenide","family":"Chalcogenide"},{"formula":"USe₂","name":"Uranium(IV) selenide","family":"Chalcogenide"},{"formula":"RuSe₂","name":"Ruthenium(IV) selenide","family":"Chalcogenide"},{"formula":"OsSe₄","name":"Osmium(8) selenide","family":"Chalcogenide"},{"formula":"IrSe₂","name":"Iridium(IV) selenide","family":"Chalcogenide"},{"formula":"Li₂Te","name":"Lithium(I) telluride","family":"Chalcogenide"},{"formula":"Na₂Te","name":"Sodium(I) telluride","family":"Chalcogenide"},{"formula":"K₂Te","name":"Potassium(I) telluride","family":"Chalcogenide"},{"formula":"MgTe","name":"Magnesium(II) telluride","family":"Chalcogenide"},{"formula":"CaTe","name":"Calcium(II) telluride","family":"Chalcogenide"},{"formula":"SrTe","name":"Strontium(II) telluride","family":"Chalcogenide"},{"formula":"BaTe","name":"Barium(II) telluride","family":"Chalcogenide"},{"formula":"Al₂Te₃","name":"Aluminium(III) telluride","family":"Chalcogenide"},{"formula":"B₂Te₃","name":"Boron(III) telluride","family":"Chalcogenide"},{"formula":"SiTe₂","name":"Silicon(IV) telluride","family":"Chalcogenide"},{"formula":"TiTe₂","name":"Titanium(IV) telluride","family":"Chalcogenide"},{"formula":"V₂Te₅","name":"Vanadium(V) telluride","family":"Chalcogenide"},{"formula":"Cr₂Te₃","name":"Chromium(III) telluride","family":"Chalcogenide"},{"formula":"MnTe₂","name":"Manganese(IV) telluride","family":"Chalcogenide"},{"formula":"Fe₂Te₃","name":"Iron(III) telluride","family":"Chalcogenide"},{"formula":"CoTe","name":"Cobalt(II) telluride","family":"Chalcogenide"},{"formula":"NiTe","name":"Nickel(II) telluride","family":"Chalcogenide"},{"formula":"CuTe","name":"Copper(II) telluride","family":"Chalcogenide"},{"formula":"ZnTe","name":"Zinc(II) telluride","family":"Chalcogenide"},{"formula":"Ga₂Te₃","name":"Gallium(III) telluride","family":"Chalcogenide"},{"formula":"GeTe₂","name":"Germanium(IV) telluride","family":"Chalcogenide"},{"formula":"ZrTe₂","name":"Zirconium(IV) telluride","family":"Chalcogenide"},{"formula":"Nb₂Te₅","name":"Niobium(V) telluride","family":"Chalcogenide"},{"formula":"MoTe₃","name":"Molybdenum(VI) telluride","family":"Chalcogenide"},{"formula":"Ag₂Te","name":"Silver(I) telluride","family":"Chalcogenide"},{"formula":"CdTe","name":"Cadmium(II) telluride","family":"Chalcogenide"},{"formula":"SnTe₂","name":"Tin(IV) telluride","family":"Chalcogenide"},{"formula":"Sb₂Te₃","name":"Antimony(III) telluride","family":"Chalcogenide"},{"formula":"H₂Te","name":"Hydrogen telluride","family":"Binary compound"},{"formula":"WTe₃","name":"Tungsten(VI) telluride","family":"Chalcogenide"},{"formula":"PtTe₂","name":"Platinum(IV) telluride","family":"Chalcogenide"},{"formula":"Au₂Te₃","name":"Gold(III) telluride","family":"Chalcogenide"},{"formula":"HgTe","name":"Mercury(II) telluride","family":"Chalcogenide"},{"formula":"PbTe₂","name":"Lead(IV) telluride","family":"Chalcogenide"},{"formula":"Bi₂Te₃","name":"Bismuth(III) telluride","family":"Chalcogenide"},{"formula":"La₂Te₃","name":"Lanthanum(III) telluride","family":"Chalcogenide"},{"formula":"CeTe₂","name":"Cerium(IV) telluride","family":"Chalcogenide"},{"formula":"Nd₂Te₃","name":"Neodymium(III) telluride","family":"Chalcogenide"},{"formula":"Gd₂Te₃","name":"Gadolinium(III) telluride","family":"Chalcogenide"},{"formula":"Dy₂Te₃","name":"Dysprosium(III) telluride","family":"Chalcogenide"},{"formula":"ThTe₂","name":"Thorium(IV) telluride","family":"Chalcogenide"},{"formula":"UTe₂","name":"Uranium(IV) telluride","family":"Chalcogenide"},{"formula":"RuTe₂","name":"Ruthenium(IV) telluride","family":"Chalcogenide"},{"formula":"OsTe₄","name":"Osmium(8) telluride","family":"Chalcogenide"},{"formula":"IrTe₂","name":"Iridium(IV) telluride","family":"Chalcogenide"},{"formula":"Li₃N","name":"Lithium nitride","family":"Nitride"},{"formula":"TiN","name":"Titanium nitride","family":"Nitride"},{"formula":"VN","name":"Vanadium nitride","family":"Nitride"},{"formula":"CrN","name":"Chromium nitride","family":"Nitride"},{"formula":"ZrN","name":"Zirconium nitride","family":"Nitride"},{"formula":"HfN","name":"Hafnium nitride","family":"Nitride"},{"formula":"TaN","name":"Tantalum nitride","family":"Nitride"},{"formula":"NbN","name":"Niobium nitride","family":"Nitride"},{"formula":"Mo₂N","name":"Molybdenum nitride","family":"Nitride"},{"formula":"Fe₄N","name":"Iron nitride","family":"Nitride"},{"formula":"Ni₃N","name":"Nickel nitride","family":"Nitride"},{"formula":"GaN","name":"Gallium nitride","family":"Nitride"},{"formula":"InN","name":"Indium nitride","family":"Nitride"},{"formula":"AlP","name":"Aluminium phosphide","family":"Phosphide"},{"formula":"GaP","name":"Gallium phosphide","family":"Phosphide"},{"formula":"InP","name":"Indium phosphide","family":"Phosphide"},{"formula":"BP","name":"Boron phosphide","family":"Phosphide"},{"formula":"Zn₃P₂","name":"Zinc phosphide","family":"Phosphide"},{"formula":"Cd₃P₂","name":"Cadmium phosphide","family":"Phosphide"},{"formula":"Mg₃P₂","name":"Magnesium phosphide","family":"Phosphide"},{"formula":"Ca₃P₂","name":"Calcium phosphide","family":"Phosphide"},{"formula":"B₄C","name":"Boron carbide","family":"Carbide"},{"formula":"CaC₂","name":"Calcium carbide","family":"Carbide"},{"formula":"Al₄C₃","name":"Aluminium carbide","family":"Carbide"},{"formula":"TiC","name":"Titanium carbide","family":"Carbide"},{"formula":"ZrC","name":"Zirconium carbide","family":"Carbide"},{"formula":"HfC","name":"Hafnium carbide","family":"Carbide"},{"formula":"VC","name":"Vanadium carbide","family":"Carbide"},{"formula":"NbC","name":"Niobium carbide","family":"Carbide"},{"formula":"TaC","name":"Tantalum carbide","family":"Carbide"},{"formula":"WC","name":"Tungsten carbide","family":"Carbide"},{"formula":"Mo₂C","name":"Molybdenum carbide","family":"Carbide"},{"formula":"Fe₃C","name":"Iron carbide","family":"Carbide"},{"formula":"Cr₃C₂","name":"Chromium carbide","family":"Carbide"},{"formula":"Mg₂Si","name":"Magnesium silicide","family":"Silicide"},{"formula":"Ca₂Si","name":"Calcium silicide","family":"Silicide"},{"formula":"FeSi","name":"Iron silicide","family":"Silicide"},{"formula":"FeSi₂","name":"Iron disilicide","family":"Silicide"},{"formula":"CoSi","name":"Cobalt silicide","family":"Silicide"}];
+
+function symbolsInFormula(formulaText){
+ return [...new Set((String(formulaText).match(/[A-Z][a-z]?/g)||[]))];
+}
+function compoundsForElement(symbol){
+ return compoundCatalog.filter(item=>symbolsInFormula(item.formula).includes(symbol));
+}
+function escapeCatalogueText(value){
+ return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+function showElementInfo(e) {
+ const matches=compoundsForElement(e.symbol);
+ const list=matches.map(item=>`<div class="compound-entry"><b>${escapeCatalogueText(item.name)}</b><span>${escapeCatalogueText(item.formula)}</span><small>${escapeCatalogueText(item.family)}</small></div>`).join("");
+ const info=elementDescription(e)+
+  `<div class="compound-catalogue"><h3>📚 Offline compound catalogue: ${matches.length} record${matches.length===1?"":"s"} containing ${e.symbol}</h3>`+
+  (matches.length?list:"<p>No matching catalogue records are listed for this element.</p>")+
+  `</div>`;
+ document.getElementById("elementInfo").innerHTML=info;
+ document.getElementById("tableInfo").innerHTML=info;
+}
+
+buildPeriodic();
+renderElements("labElements","searchLab","filterLab");
+
+// ====================================
+// 3. PAGE NAVIGATION
+// ====================================
+
+function showPage(id,button) {
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+
+ if(id==="journal") renderJournal();
+ playUiSound("page");
+}
+
+// ====================================
+// 4. REACTION DATABASE
+// ====================================
+
+// Curated educational reaction records.
+// No physical mixing instructions are provided.
+
+const MAX_REACTIONS = 500;
+const MAX_MIXING_CAPACITY = 12;
+
+const reactions = {
+  "H+O":{name:"Water",formula:"H₂O",equation:"2H₂ + O₂ → 2H₂O",type:"Molecular compound",state:"Liquid",appearance:"Clear, colourless liquid at room temperature",properties:"Water is a binary compound represented by the formula H₂O. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula H₂O shows the simplest atom ratio represented in this learning model."},
+  "C+O":{name:"Carbon dioxide",formula:"CO₂",equation:"C + O₂ → CO₂",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Carbon dioxide is a binary compound represented by the formula CO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CO₂ shows the simplest atom ratio represented in this learning model."},
+  "C+S":{name:"Carbon disulfide",formula:"CS₂",equation:"C + 2S → CS₂",type:"Molecular compound",state:"Solid",appearance:"Solid compound in the model",properties:"Carbon disulfide is a binary compound represented by the formula CS₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CS₂ shows the simplest atom ratio represented in this learning model."},
+  "Mg+O":{name:"Magnesium oxide",formula:"MgO",equation:"2Mg + O₂ → 2MgO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Magnesium oxide is a binary compound represented by the formula MgO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MgO shows the simplest atom ratio represented in this learning model."},
+  "Fe+O":{name:"Iron(III) oxide",formula:"Fe₂O₃",equation:"4Fe + 3O₂ → 2Fe₂O₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Iron(III) oxide is a binary compound represented by the formula Fe₂O₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Fe₂O₃ shows the simplest atom ratio represented in this learning model."},
+  "Cu+O":{name:"Copper(II) oxide",formula:"CuO",equation:"2Cu + O₂ → 2CuO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Copper(II) oxide is a binary compound represented by the formula CuO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CuO shows the simplest atom ratio represented in this learning model."},
+  "Ca+O":{name:"Calcium oxide",formula:"CaO",equation:"2Ca + O₂ → 2CaO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Calcium oxide is a binary compound represented by the formula CaO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CaO shows the simplest atom ratio represented in this learning model."},
+  "Al+O":{name:"Aluminium oxide",formula:"Al₂O₃",equation:"4Al + 3O₂ → 2Al₂O₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Aluminium oxide is a binary compound represented by the formula Al₂O₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Al₂O₃ shows the simplest atom ratio represented in this learning model."},
+  "O+Zn":{name:"Zinc oxide",formula:"ZnO",equation:"2Zn + O₂ → 2ZnO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Zinc oxide is a binary compound represented by the formula ZnO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula ZnO shows the simplest atom ratio represented in this learning model."},
+  "O+Si":{name:"Silicon dioxide",formula:"SiO₂",equation:"Si + O₂ → SiO₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silicon dioxide is a binary compound represented by the formula SiO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SiO₂ shows the simplest atom ratio represented in this learning model."},
+  "O+S":{name:"Sulfur dioxide",formula:"SO₂",equation:"S + O₂ → SO₂",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Sulfur dioxide is a binary compound represented by the formula SO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SO₂ shows the simplest atom ratio represented in this learning model."},
+  "O+P":{name:"Phosphorus pentoxide",formula:"P₄O₁₀",equation:"P₄ + 5O₂ → P₄O₁₀",type:"Molecular compound",state:"Solid",appearance:"Solid compound in the model",properties:"Phosphorus pentoxide is a binary compound represented by the formula P₄O₁₀. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula P₄O₁₀ shows the simplest atom ratio represented in this learning model."},
+  "N+O":{name:"Nitrogen monoxide",formula:"NO",equation:"N₂ + O₂ → 2NO",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Nitrogen monoxide is a binary compound represented by the formula NO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula NO shows the simplest atom ratio represented in this learning model."},
+  "O+Sn":{name:"Tin(IV) oxide",formula:"SnO₂",equation:"Sn + O₂ → SnO₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Tin(IV) oxide is a binary compound represented by the formula SnO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SnO₂ shows the simplest atom ratio represented in this learning model."},
+  "Mn+O":{name:"Manganese(IV) oxide",formula:"MnO₂",equation:"Mn + O₂ → MnO₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Manganese(IV) oxide is a binary compound represented by the formula MnO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MnO₂ shows the simplest atom ratio represented in this learning model."},
+  "Cr+O":{name:"Chromium(III) oxide",formula:"Cr₂O₃",equation:"4Cr + 3O₂ → 2Cr₂O₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Chromium(III) oxide is a binary compound represented by the formula Cr₂O₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Cr₂O₃ shows the simplest atom ratio represented in this learning model."},
+  "Ni+O":{name:"Nickel(II) oxide",formula:"NiO",equation:"2Ni + O₂ → 2NiO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Nickel(II) oxide is a binary compound represented by the formula NiO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula NiO shows the simplest atom ratio represented in this learning model."},
+  "Co+O":{name:"Cobalt(II) oxide",formula:"CoO",equation:"2Co + O₂ → 2CoO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Cobalt(II) oxide is a binary compound represented by the formula CoO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CoO shows the simplest atom ratio represented in this learning model."},
+  "Ba+O":{name:"Barium oxide",formula:"BaO",equation:"2Ba + O₂ → 2BaO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Barium oxide is a binary compound represented by the formula BaO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula BaO shows the simplest atom ratio represented in this learning model."},
+  "O+Sr":{name:"Strontium oxide",formula:"SrO",equation:"2Sr + O₂ → 2SrO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Strontium oxide is a binary compound represented by the formula SrO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SrO shows the simplest atom ratio represented in this learning model."},
+  "Li+O":{name:"Lithium oxide",formula:"Li₂O",equation:"4Li + O₂ → 2Li₂O",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Lithium oxide is a binary compound represented by the formula Li₂O. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Li₂O shows the simplest atom ratio represented in this learning model."},
+  "Na+O":{name:"Sodium oxide",formula:"Na₂O",equation:"4Na + O₂ → 2Na₂O",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Sodium oxide is a binary compound represented by the formula Na₂O. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Na₂O shows the simplest atom ratio represented in this learning model."},
+  "K+O":{name:"Potassium oxide",formula:"K₂O",equation:"4K + O₂ → 2K₂O",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Potassium oxide is a binary compound represented by the formula K₂O. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula K₂O shows the simplest atom ratio represented in this learning model."},
+  "Be+O":{name:"Beryllium oxide",formula:"BeO",equation:"2Be + O₂ → 2BeO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Beryllium oxide is a binary compound represented by the formula BeO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula BeO shows the simplest atom ratio represented in this learning model."},
+  "O+Ti":{name:"Titanium dioxide",formula:"TiO₂",equation:"Ti + O₂ → TiO₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Titanium dioxide is a binary compound represented by the formula TiO₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula TiO₂ shows the simplest atom ratio represented in this learning model."},
+  "O+V":{name:"Vanadium(V) oxide",formula:"V₂O₅",equation:"4V + 5O₂ → 2V₂O₅",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Vanadium(V) oxide is a binary compound represented by the formula V₂O₅. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula V₂O₅ shows the simplest atom ratio represented in this learning model."},
+  "Mo+O":{name:"Molybdenum trioxide",formula:"MoO₃",equation:"2Mo + 3O₂ → 2MoO₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Molybdenum trioxide is a binary compound represented by the formula MoO₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MoO₃ shows the simplest atom ratio represented in this learning model."},
+  "O+W":{name:"Tungsten trioxide",formula:"WO₃",equation:"2W + 3O₂ → 2WO₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Tungsten trioxide is a binary compound represented by the formula WO₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula WO₃ shows the simplest atom ratio represented in this learning model."},
+  "Ag+O":{name:"Silver(I) oxide",formula:"Ag₂O",equation:"4Ag + O₂ → 2Ag₂O",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silver(I) oxide is a binary compound represented by the formula Ag₂O. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Ag₂O shows the simplest atom ratio represented in this learning model."},
+  "Hg+O":{name:"Mercury(II) oxide",formula:"HgO",equation:"2Hg + O₂ → 2HgO",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Mercury(II) oxide is a binary compound represented by the formula HgO. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula HgO shows the simplest atom ratio represented in this learning model."},
+  "Fe+S":{name:"Iron(II) sulfide",formula:"FeS",equation:"Fe + S → FeS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Iron(II) sulfide is a binary compound represented by the formula FeS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula FeS shows the simplest atom ratio represented in this learning model."},
+  "S+Zn":{name:"Zinc sulfide",formula:"ZnS",equation:"Zn + S → ZnS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Zinc sulfide is a binary compound represented by the formula ZnS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula ZnS shows the simplest atom ratio represented in this learning model."},
+  "Cu+S":{name:"Copper(II) sulfide",formula:"CuS",equation:"Cu + S → CuS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Copper(II) sulfide is a binary compound represented by the formula CuS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CuS shows the simplest atom ratio represented in this learning model."},
+  "Mg+S":{name:"Magnesium sulfide",formula:"MgS",equation:"Mg + S → MgS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Magnesium sulfide is a binary compound represented by the formula MgS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MgS shows the simplest atom ratio represented in this learning model."},
+  "Ca+S":{name:"Calcium sulfide",formula:"CaS",equation:"Ca + S → CaS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Calcium sulfide is a binary compound represented by the formula CaS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CaS shows the simplest atom ratio represented in this learning model."},
+  "Al+S":{name:"Aluminium sulfide",formula:"Al₂S₃",equation:"2Al + 3S → Al₂S₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Aluminium sulfide is a binary compound represented by the formula Al₂S₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Al₂S₃ shows the simplest atom ratio represented in this learning model."},
+  "Pb+S":{name:"Lead(II) sulfide",formula:"PbS",equation:"Pb + S → PbS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Lead(II) sulfide is a binary compound represented by the formula PbS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula PbS shows the simplest atom ratio represented in this learning model."},
+  "S+Sn":{name:"Tin(II) sulfide",formula:"SnS",equation:"Sn + S → SnS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Tin(II) sulfide is a binary compound represented by the formula SnS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SnS shows the simplest atom ratio represented in this learning model."},
+  "Ag+S":{name:"Silver sulfide",formula:"Ag₂S",equation:"2Ag + S → Ag₂S",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silver sulfide is a binary compound represented by the formula Ag₂S. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Ag₂S shows the simplest atom ratio represented in this learning model."},
+  "Mn+S":{name:"Manganese(II) sulfide",formula:"MnS",equation:"Mn + S → MnS",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Manganese(II) sulfide is a binary compound represented by the formula MnS. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MnS shows the simplest atom ratio represented in this learning model."},
+  "Cl+Na":{name:"Sodium chloride",formula:"NaCl",equation:"2Na + Cl₂ → 2NaCl",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Sodium chloride is a binary compound represented by the formula NaCl. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula NaCl shows the simplest atom ratio represented in this learning model."},
+  "Cl+K":{name:"Potassium chloride",formula:"KCl",equation:"2K + Cl₂ → 2KCl",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Potassium chloride is a binary compound represented by the formula KCl. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula KCl shows the simplest atom ratio represented in this learning model."},
+  "Cl+Li":{name:"Lithium chloride",formula:"LiCl",equation:"2Li + Cl₂ → 2LiCl",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Lithium chloride is a binary compound represented by the formula LiCl. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula LiCl shows the simplest atom ratio represented in this learning model."},
+  "Cl+Mg":{name:"Magnesium chloride",formula:"MgCl₂",equation:"Mg + Cl₂ → MgCl₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Magnesium chloride is a binary compound represented by the formula MgCl₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula MgCl₂ shows the simplest atom ratio represented in this learning model."},
+  "Ca+Cl":{name:"Calcium chloride",formula:"CaCl₂",equation:"Ca + Cl₂ → CaCl₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Calcium chloride is a binary compound represented by the formula CaCl₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CaCl₂ shows the simplest atom ratio represented in this learning model."},
+  "Al+Cl":{name:"Aluminium chloride",formula:"AlCl₃",equation:"2Al + 3Cl₂ → 2AlCl₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Aluminium chloride is a binary compound represented by the formula AlCl₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula AlCl₃ shows the simplest atom ratio represented in this learning model."},
+  "Cl+Fe":{name:"Iron(III) chloride",formula:"FeCl₃",equation:"2Fe + 3Cl₂ → 2FeCl₃",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Iron(III) chloride is a binary compound represented by the formula FeCl₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula FeCl₃ shows the simplest atom ratio represented in this learning model."},
+  "Cl+Cu":{name:"Copper(II) chloride",formula:"CuCl₂",equation:"Cu + Cl₂ → CuCl₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Copper(II) chloride is a binary compound represented by the formula CuCl₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CuCl₂ shows the simplest atom ratio represented in this learning model."},
+  "Cl+Zn":{name:"Zinc chloride",formula:"ZnCl₂",equation:"Zn + Cl₂ → ZnCl₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Zinc chloride is a binary compound represented by the formula ZnCl₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula ZnCl₂ shows the simplest atom ratio represented in this learning model."},
+  "Ag+Cl":{name:"Silver chloride",formula:"AgCl",equation:"2Ag + Cl₂ → 2AgCl",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silver chloride is a binary compound represented by the formula AgCl. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula AgCl shows the simplest atom ratio represented in this learning model."},
+  "Cl+H":{name:"Hydrogen chloride",formula:"HCl",equation:"H₂ + Cl₂ → 2HCl",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Hydrogen chloride is a binary compound represented by the formula HCl. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula HCl shows the simplest atom ratio represented in this learning model."},
+  "H+S":{name:"Hydrogen sulfide",formula:"H₂S",equation:"H₂ + S → H₂S",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Hydrogen sulfide is a binary compound represented by the formula H₂S. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula H₂S shows the simplest atom ratio represented in this learning model."},
+  "C+H":{name:"Methane",formula:"CH₄",equation:"C + 2H₂ → CH₄",type:"Molecular compound",state:"Gas",appearance:"Colourless gas or vapour in the model",properties:"Methane is a binary compound represented by the formula CH₄. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula CH₄ shows the simplest atom ratio represented in this learning model."},
+  "C+Si":{name:"Silicon carbide",formula:"SiC",equation:"Si + C → SiC",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silicon carbide is a binary compound represented by the formula SiC. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula SiC shows the simplest atom ratio represented in this learning model."},
+  "B+N":{name:"Boron nitride",formula:"BN",equation:"2B + N₂ → 2BN",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Boron nitride is a binary compound represented by the formula BN. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula BN shows the simplest atom ratio represented in this learning model."},
+  "Mg+N":{name:"Magnesium nitride",formula:"Mg₃N₂",equation:"3Mg + N₂ → Mg₃N₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Magnesium nitride is a binary compound represented by the formula Mg₃N₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Mg₃N₂ shows the simplest atom ratio represented in this learning model."},
+  "Ca+N":{name:"Calcium nitride",formula:"Ca₃N₂",equation:"3Ca + N₂ → Ca₃N₂",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Calcium nitride is a binary compound represented by the formula Ca₃N₂. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Ca₃N₂ shows the simplest atom ratio represented in this learning model."},
+  "Al+N":{name:"Aluminium nitride",formula:"AlN",equation:"2Al + N₂ → 2AlN",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Aluminium nitride is a binary compound represented by the formula AlN. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula AlN shows the simplest atom ratio represented in this learning model."},
+  "N+Si":{name:"Silicon nitride",formula:"Si₃N₄",equation:"3Si + 2N₂ → Si₃N₄",type:"Binary compound",state:"Solid",appearance:"Solid compound in the model",properties:"Silicon nitride is a binary compound represented by the formula Si₃N₄. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula Si₃N₄ shows the simplest atom ratio represented in this learning model."},
+  "Cl+P":{name:"Phosphorus trichloride",formula:"PCl₃",equation:"2P + 3Cl₂ → 2PCl₃",type:"Molecular compound",state:"Solid",appearance:"Solid compound in the model",properties:"Phosphorus trichloride is a binary compound represented by the formula PCl₃. Its bonding and properties depend on the elements and their structure.",uses:"Studied in chemistry, materials science, or industrial chemistry; actual uses depend on grade and handling requirements.",fact:"The formula PCl₃ shows the simplest atom ratio represented in this learning model."},
+  "F+Na":{"name":"Sodium fluoride","formula":"NaF","equation":"Reference entry only — no preparation or mixing procedure is represented for NaF.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Sodium fluoride is a documented binary compound with formula NaF. Its properties depend on its crystal or molecular structure.","uses":"Used in carefully controlled dental products and materials research.","fact":"NaF is the conventional formula for Sodium fluoride."},
+  "F+K":{"name":"Potassium fluoride","formula":"KF","equation":"Reference entry only — no preparation or mixing procedure is represented for KF.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Potassium fluoride is a documented binary compound with formula KF. Its properties depend on its crystal or molecular structure.","uses":"Used in specialised inorganic chemistry and glass-related research.","fact":"KF is the conventional formula for Potassium fluoride."},
+  "F+Li":{"name":"Lithium fluoride","formula":"LiF","equation":"Reference entry only — no preparation or mixing procedure is represented for LiF.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lithium fluoride is a documented binary compound with formula LiF. Its properties depend on its crystal or molecular structure.","uses":"Used in optical materials and specialised ceramics.","fact":"LiF is the conventional formula for Lithium fluoride."},
+  "Ca+F":{"name":"Calcium fluoride","formula":"CaF₂","equation":"Reference entry only — no preparation or mixing procedure is represented for CaF₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Calcium fluoride is a documented binary compound with formula CaF₂. Its properties depend on its crystal or molecular structure.","uses":"Occurs as the mineral fluorite and is used in optical components.","fact":"CaF₂ is the conventional formula for Calcium fluoride."},
+  "F+Mg":{"name":"Magnesium fluoride","formula":"MgF₂","equation":"Reference entry only — no preparation or mixing procedure is represented for MgF₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Magnesium fluoride is a documented binary compound with formula MgF₂. Its properties depend on its crystal or molecular structure.","uses":"Used in optical coatings and infrared-transparent components.","fact":"MgF₂ is the conventional formula for Magnesium fluoride."},
+  "Al+F":{"name":"Aluminium fluoride","formula":"AlF₃","equation":"Reference entry only — no preparation or mixing procedure is represented for AlF₃.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Aluminium fluoride is a documented binary compound with formula AlF₃. Its properties depend on its crystal or molecular structure.","uses":"Used in aluminium-production chemistry and fluoride materials research.","fact":"AlF₃ is the conventional formula for Aluminium fluoride."},
+  "Ba+F":{"name":"Barium fluoride","formula":"BaF₂","equation":"Reference entry only — no preparation or mixing procedure is represented for BaF₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Barium fluoride is a documented binary compound with formula BaF₂. Its properties depend on its crystal or molecular structure.","uses":"Used in optical materials and scintillation research.","fact":"BaF₂ is the conventional formula for Barium fluoride."},
+  "F+Sr":{"name":"Strontium fluoride","formula":"SrF₂","equation":"Reference entry only — no preparation or mixing procedure is represented for SrF₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Strontium fluoride is a documented binary compound with formula SrF₂. Its properties depend on its crystal or molecular structure.","uses":"Studied for optical and specialised materials applications.","fact":"SrF₂ is the conventional formula for Strontium fluoride."},
+  "Br+Na":{"name":"Sodium bromide","formula":"NaBr","equation":"Reference entry only — no preparation or mixing procedure is represented for NaBr.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Sodium bromide is a documented binary compound with formula NaBr. Its properties depend on its crystal or molecular structure.","uses":"Used in specialised chemical manufacturing and laboratory reference work.","fact":"NaBr is the conventional formula for Sodium bromide."},
+  "Br+K":{"name":"Potassium bromide","formula":"KBr","equation":"Reference entry only — no preparation or mixing procedure is represented for KBr.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Potassium bromide is a documented binary compound with formula KBr. Its properties depend on its crystal or molecular structure.","uses":"Used in infrared spectroscopy windows and laboratory research.","fact":"KBr is the conventional formula for Potassium bromide."},
+  "Br+Li":{"name":"Lithium bromide","formula":"LiBr","equation":"Reference entry only — no preparation or mixing procedure is represented for LiBr.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lithium bromide is a documented binary compound with formula LiBr. Its properties depend on its crystal or molecular structure.","uses":"Used in industrial absorption-chiller systems and materials research.","fact":"LiBr is the conventional formula for Lithium bromide."},
+  "Br+Mg":{"name":"Magnesium bromide","formula":"MgBr₂","equation":"Reference entry only — no preparation or mixing procedure is represented for MgBr₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Magnesium bromide is a documented binary compound with formula MgBr₂. Its properties depend on its crystal or molecular structure.","uses":"Used as a reagent source in controlled chemical research.","fact":"MgBr₂ is the conventional formula for Magnesium bromide."},
+  "Br+Ca":{"name":"Calcium bromide","formula":"CaBr₂","equation":"Reference entry only — no preparation or mixing procedure is represented for CaBr₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Calcium bromide is a documented binary compound with formula CaBr₂. Its properties depend on its crystal or molecular structure.","uses":"Used in industrial completion-fluid formulations.","fact":"CaBr₂ is the conventional formula for Calcium bromide."},
+  "Ag+Br":{"name":"Silver bromide","formula":"AgBr","equation":"Reference entry only — no preparation or mixing procedure is represented for AgBr.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Silver bromide is a documented binary compound with formula AgBr. Its properties depend on its crystal or molecular structure.","uses":"A light-sensitive material historically important in photographic film.","fact":"AgBr is the conventional formula for Silver bromide."},
+  "Br+Pb":{"name":"Lead(II) bromide","formula":"PbBr₂","equation":"Reference entry only — no preparation or mixing procedure is represented for PbBr₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lead(II) bromide is a documented binary compound with formula PbBr₂. Its properties depend on its crystal or molecular structure.","uses":"Studied in semiconductor and perovskite-related materials research; lead compounds are toxic.","fact":"PbBr₂ is the conventional formula for Lead(II) bromide."},
+  "I+Na":{"name":"Sodium iodide","formula":"NaI","equation":"Reference entry only — no preparation or mixing procedure is represented for NaI.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Sodium iodide is a documented binary compound with formula NaI. Its properties depend on its crystal or molecular structure.","uses":"Used in radiation-detection scintillators and analytical chemistry.","fact":"NaI is the conventional formula for Sodium iodide."},
+  "I+K":{"name":"Potassium iodide","formula":"KI","equation":"Reference entry only — no preparation or mixing procedure is represented for KI.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Potassium iodide is a documented binary compound with formula KI. Its properties depend on its crystal or molecular structure.","uses":"Used in analytical chemistry and selected regulated medical applications.","fact":"KI is the conventional formula for Potassium iodide."},
+  "I+Li":{"name":"Lithium iodide","formula":"LiI","equation":"Reference entry only — no preparation or mixing procedure is represented for LiI.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lithium iodide is a documented binary compound with formula LiI. Its properties depend on its crystal or molecular structure.","uses":"Used in specialised batteries and materials research.","fact":"LiI is the conventional formula for Lithium iodide."},
+  "I+Mg":{"name":"Magnesium iodide","formula":"MgI₂","equation":"Reference entry only — no preparation or mixing procedure is represented for MgI₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Magnesium iodide is a documented binary compound with formula MgI₂. Its properties depend on its crystal or molecular structure.","uses":"Used in specialised inorganic synthesis and research.","fact":"MgI₂ is the conventional formula for Magnesium iodide."},
+  "Ca+I":{"name":"Calcium iodide","formula":"CaI₂","equation":"Reference entry only — no preparation or mixing procedure is represented for CaI₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Calcium iodide is a documented binary compound with formula CaI₂. Its properties depend on its crystal or molecular structure.","uses":"Studied in inorganic chemistry and optical materials.","fact":"CaI₂ is the conventional formula for Calcium iodide."},
+  "Ag+I":{"name":"Silver iodide","formula":"AgI","equation":"Reference entry only — no preparation or mixing procedure is represented for AgI.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Silver iodide is a documented binary compound with formula AgI. Its properties depend on its crystal or molecular structure.","uses":"Known for its role in photographic chemistry and atmospheric research.","fact":"AgI is the conventional formula for Silver iodide."},
+  "I+Pb":{"name":"Lead(II) iodide","formula":"PbI₂","equation":"Reference entry only — no preparation or mixing procedure is represented for PbI₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lead(II) iodide is a documented binary compound with formula PbI₂. Its properties depend on its crystal or molecular structure.","uses":"A bright-yellow semiconductor material studied in optoelectronics; lead compounds are toxic.","fact":"PbI₂ is the conventional formula for Lead(II) iodide."},
+  "Cu+I":{"name":"Copper(I) iodide","formula":"CuI","equation":"Reference entry only — no preparation or mixing procedure is represented for CuI.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Copper(I) iodide is a documented binary compound with formula CuI. Its properties depend on its crystal or molecular structure.","uses":"Used in semiconductor research and selected organic-chemistry catalysts.","fact":"CuI is the conventional formula for Copper(I) iodide."},
+  "Na+S":{"name":"Sodium sulfide","formula":"Na₂S","equation":"Reference entry only — no preparation or mixing procedure is represented for Na₂S.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Sodium sulfide is a documented binary compound with formula Na₂S. Its properties depend on its crystal or molecular structure.","uses":"Used in pulp processing, leather processing and inorganic chemistry.","fact":"Na₂S is the conventional formula for Sodium sulfide."},
+  "K+S":{"name":"Potassium sulfide","formula":"K₂S","equation":"Reference entry only — no preparation or mixing procedure is represented for K₂S.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Potassium sulfide is a documented binary compound with formula K₂S. Its properties depend on its crystal or molecular structure.","uses":"Studied in inorganic sulfide chemistry and materials research.","fact":"K₂S is the conventional formula for Potassium sulfide."},
+  "Li+S":{"name":"Lithium sulfide","formula":"Li₂S","equation":"Reference entry only — no preparation or mixing procedure is represented for Li₂S.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lithium sulfide is a documented binary compound with formula Li₂S. Its properties depend on its crystal or molecular structure.","uses":"Studied as a component in solid-state battery research.","fact":"Li₂S is the conventional formula for Lithium sulfide."},
+  "Cd+S":{"name":"Cadmium sulfide","formula":"CdS","equation":"Reference entry only — no preparation or mixing procedure is represented for CdS.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Cadmium sulfide is a documented binary compound with formula CdS. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in optoelectronic research; cadmium compounds are toxic.","fact":"CdS is the conventional formula for Cadmium sulfide."},
+  "Hg+S":{"name":"Mercury(II) sulfide","formula":"HgS","equation":"Reference entry only — no preparation or mixing procedure is represented for HgS.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Mercury(II) sulfide is a documented binary compound with formula HgS. Its properties depend on its crystal or molecular structure.","uses":"Occurs as the mineral cinnabar; mercury compounds are toxic.","fact":"HgS is the conventional formula for Mercury(II) sulfide."},
+  "Ni+S":{"name":"Nickel(II) sulfide","formula":"NiS","equation":"Reference entry only — no preparation or mixing procedure is represented for NiS.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Nickel(II) sulfide is a documented binary compound with formula NiS. Its properties depend on its crystal or molecular structure.","uses":"Occurs in nickel ores and is studied in metallurgy and materials science.","fact":"NiS is the conventional formula for Nickel(II) sulfide."},
+  "Co+S":{"name":"Cobalt(II) sulfide","formula":"CoS","equation":"Reference entry only — no preparation or mixing procedure is represented for CoS.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Cobalt(II) sulfide is a documented binary compound with formula CoS. Its properties depend on its crystal or molecular structure.","uses":"Studied in catalysts, mineral processing and battery-material research.","fact":"CoS is the conventional formula for Cobalt(II) sulfide."},
+  "Mo+S":{"name":"Molybdenum disulfide","formula":"MoS₂","equation":"Reference entry only — no preparation or mixing procedure is represented for MoS₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Molybdenum disulfide is a documented binary compound with formula MoS₂. Its properties depend on its crystal or molecular structure.","uses":"A layered material used as a solid lubricant and studied in electronics.","fact":"MoS₂ is the conventional formula for Molybdenum disulfide."},
+  "F+H":{"name":"Hydrogen fluoride","formula":"HF","equation":"Reference entry only — no preparation or mixing procedure is represented for HF.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Hydrogen fluoride is a documented binary compound with formula HF. Its properties depend on its crystal or molecular structure.","uses":"A hydrogen halide studied in inorganic chemistry; highly hazardous outside controlled facilities.","fact":"HF is the conventional formula for Hydrogen fluoride."},
+  "Br+H":{"name":"Hydrogen bromide","formula":"HBr","equation":"Reference entry only — no preparation or mixing procedure is represented for HBr.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Hydrogen bromide is a documented binary compound with formula HBr. Its properties depend on its crystal or molecular structure.","uses":"A hydrogen halide used in specialised chemical manufacturing and research.","fact":"HBr is the conventional formula for Hydrogen bromide."},
+  "H+I":{"name":"Hydrogen iodide","formula":"HI","equation":"Reference entry only — no preparation or mixing procedure is represented for HI.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Hydrogen iodide is a documented binary compound with formula HI. Its properties depend on its crystal or molecular structure.","uses":"A hydrogen halide studied in inorganic chemistry and chemical equilibria.","fact":"HI is the conventional formula for Hydrogen iodide."},
+  "H+N":{"name":"Ammonia","formula":"NH₃","equation":"Reference entry only — no preparation or mixing procedure is represented for NH₃.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Ammonia is a documented binary compound with formula NH₃. Its properties depend on its crystal or molecular structure.","uses":"A major industrial chemical used in fertiliser production and refrigeration systems.","fact":"NH₃ is the conventional formula for Ammonia."},
+  "B+O":{"name":"Boron trioxide","formula":"B₂O₃","equation":"Reference entry only — no preparation or mixing procedure is represented for B₂O₃.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Boron trioxide is a documented binary compound with formula B₂O₃. Its properties depend on its crystal or molecular structure.","uses":"Used in borosilicate glass, glass fibres and specialised ceramics.","fact":"B₂O₃ is the conventional formula for Boron trioxide."},
+  "Cl+Si":{"name":"Silicon tetrachloride","formula":"SiCl₄","equation":"Reference entry only — no preparation or mixing procedure is represented for SiCl₄.","type":"Binary compound","state":"Liquid","appearance":"Liquid under ordinary reference conditions","properties":"Silicon tetrachloride is a documented binary compound with formula SiCl₄. Its properties depend on its crystal or molecular structure.","uses":"Used as a precursor in high-purity silica and semiconductor-related manufacturing.","fact":"SiCl₄ is the conventional formula for Silicon tetrachloride."},
+  "Cl+Sn":{"name":"Tin(II) chloride","formula":"SnCl₂","equation":"Reference entry only — no preparation or mixing procedure is represented for SnCl₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Tin(II) chloride is a documented binary compound with formula SnCl₂. Its properties depend on its crystal or molecular structure.","uses":"Used as a reducing agent and in tin-plating chemistry.","fact":"SnCl₂ is the conventional formula for Tin(II) chloride."},
+  "Cl+Pb":{"name":"Lead(II) chloride","formula":"PbCl₂","equation":"Reference entry only — no preparation or mixing procedure is represented for PbCl₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lead(II) chloride is a documented binary compound with formula PbCl₂. Its properties depend on its crystal or molecular structure.","uses":"Studied in inorganic chemistry; lead compounds are toxic.","fact":"PbCl₂ is the conventional formula for Lead(II) chloride."},
+  "Al+Br":{"name":"Aluminium bromide","formula":"AlBr₃","equation":"Reference entry only — no preparation or mixing procedure is represented for AlBr₃.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Aluminium bromide is a documented binary compound with formula AlBr₃. Its properties depend on its crystal or molecular structure.","uses":"A Lewis acid used in specialised chemical research.","fact":"AlBr₃ is the conventional formula for Aluminium bromide."},
+  "Al+I":{"name":"Aluminium iodide","formula":"AlI₃","equation":"Reference entry only — no preparation or mixing procedure is represented for AlI₃.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Aluminium iodide is a documented binary compound with formula AlI₃. Its properties depend on its crystal or molecular structure.","uses":"Studied as a Lewis acid in inorganic chemistry.","fact":"AlI₃ is the conventional formula for Aluminium iodide."},
+  "As+Ga":{"name":"Gallium arsenide","formula":"GaAs","equation":"Reference entry only — no preparation or mixing procedure is represented for GaAs.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Gallium arsenide is a documented binary compound with formula GaAs. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in high-frequency electronics and optoelectronics; arsenic compounds are toxic.","fact":"GaAs is the conventional formula for Gallium arsenide."},
+  "In+P":{"name":"Indium phosphide","formula":"InP","equation":"Reference entry only — no preparation or mixing procedure is represented for InP.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Indium phosphide is a documented binary compound with formula InP. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in photonics and high-speed electronics.","fact":"InP is the conventional formula for Indium phosphide."},
+  "Ga+N":{"name":"Gallium nitride","formula":"GaN","equation":"Reference entry only — no preparation or mixing procedure is represented for GaN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Gallium nitride is a documented binary compound with formula GaN. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in LEDs and power electronics.","fact":"GaN is the conventional formula for Gallium nitride."},
+  "Se+Zn":{"name":"Zinc selenide","formula":"ZnSe","equation":"Reference entry only — no preparation or mixing procedure is represented for ZnSe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Zinc selenide is a documented binary compound with formula ZnSe. Its properties depend on its crystal or molecular structure.","uses":"Used in infrared optical components and semiconductor research.","fact":"ZnSe is the conventional formula for Zinc selenide."},
+  "Cd+Te":{"name":"Cadmium telluride","formula":"CdTe","equation":"Reference entry only — no preparation or mixing procedure is represented for CdTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Cadmium telluride is a documented binary compound with formula CdTe. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor used in some thin-film solar technologies; cadmium compounds are toxic.","fact":"CdTe is the conventional formula for Cadmium telluride."},
+  "Hg+Te":{"name":"Mercury(II) telluride","formula":"HgTe","equation":"Reference entry only — no preparation or mixing procedure is represented for HgTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Mercury(II) telluride is a documented binary compound with formula HgTe. Its properties depend on its crystal or molecular structure.","uses":"A semiconductor studied in infrared detectors and quantum materials.","fact":"HgTe is the conventional formula for Mercury(II) telluride."},
+  "Pb+Te":{"name":"Lead(II) telluride","formula":"PbTe","equation":"Reference entry only — no preparation or mixing procedure is represented for PbTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Lead(II) telluride is a documented binary compound with formula PbTe. Its properties depend on its crystal or molecular structure.","uses":"A thermoelectric semiconductor used in specialised energy-conversion research; lead compounds are toxic.","fact":"PbTe is the conventional formula for Lead(II) telluride."},
+  "Fe+Se":{"name":"Iron(II) selenide","formula":"FeSe","equation":"Reference entry only — no preparation or mixing procedure is represented for FeSe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Iron(II) selenide is a documented binary compound with formula FeSe. Its properties depend on its crystal or molecular structure.","uses":"A material studied for superconductivity and solid-state physics.","fact":"FeSe is the conventional formula for Iron(II) selenide."},
+  "Fe+Te":{"name":"Iron(II) telluride","formula":"FeTe","equation":"Reference entry only — no preparation or mixing procedure is represented for FeTe.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Iron(II) telluride is a documented binary compound with formula FeTe. Its properties depend on its crystal or molecular structure.","uses":"Studied in magnetic materials and iron-based superconductor research.","fact":"FeTe is the conventional formula for Iron(II) telluride."},
+  "Cu+Se":{"name":"Copper(I) selenide","formula":"Cu₂Se","equation":"Reference entry only — no preparation or mixing procedure is represented for Cu₂Se.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Copper(I) selenide is a documented binary compound with formula Cu₂Se. Its properties depend on its crystal or molecular structure.","uses":"Studied in thermoelectric materials and semiconductor research.","fact":"Cu₂Se is the conventional formula for Copper(I) selenide."},
+  "Cu+Te":{"name":"Copper(I) telluride","formula":"Cu₂Te","equation":"Reference entry only — no preparation or mixing procedure is represented for Cu₂Te.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Copper(I) telluride is a documented binary compound with formula Cu₂Te. Its properties depend on its crystal or molecular structure.","uses":"Studied in semiconductor and thermoelectric materials research.","fact":"Cu₂Te is the conventional formula for Copper(I) telluride."},
+  "Cr+N":{"name":"Chromium nitride","formula":"CrN","equation":"Reference entry only — no preparation or mixing procedure is represented for CrN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Chromium nitride is a documented binary compound with formula CrN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard protective coatings and wear-resistant materials.","fact":"CrN is the conventional formula for Chromium nitride."},
+  "N+Ti":{"name":"Titanium nitride","formula":"TiN","equation":"Reference entry only — no preparation or mixing procedure is represented for TiN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Titanium nitride is a documented binary compound with formula TiN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard coatings, tools and decorative engineering finishes.","fact":"TiN is the conventional formula for Titanium nitride."},
+  "N+Zr":{"name":"Zirconium nitride","formula":"ZrN","equation":"Reference entry only — no preparation or mixing procedure is represented for ZrN.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Zirconium nitride is a documented binary compound with formula ZrN. Its properties depend on its crystal or molecular structure.","uses":"Used in hard coatings and specialised ceramic materials.","fact":"ZrN is the conventional formula for Zirconium nitride."},
+  "C+W":{"name":"Tungsten carbide","formula":"WC","equation":"Reference entry only — no preparation or mixing procedure is represented for WC.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Tungsten carbide is a documented binary compound with formula WC. Its properties depend on its crystal or molecular structure.","uses":"Used in cutting tools, wear-resistant components and hard-metal composites.","fact":"WC is the conventional formula for Tungsten carbide."},
+  "C+Ta":{"name":"Tantalum carbide","formula":"TaC","equation":"Reference entry only — no preparation or mixing procedure is represented for TaC.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Tantalum carbide is a documented binary compound with formula TaC. Its properties depend on its crystal or molecular structure.","uses":"A high-temperature ceramic studied for extreme-environment materials.","fact":"TaC is the conventional formula for Tantalum carbide."},
+  "B+C":{"name":"Boron carbide","formula":"B₄C","equation":"Reference entry only — no preparation or mixing procedure is represented for B₄C.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Boron carbide is a documented binary compound with formula B₄C. Its properties depend on its crystal or molecular structure.","uses":"A very hard ceramic used in abrasives and protective materials.","fact":"B₄C is the conventional formula for Boron carbide."},
+  "S+Si":{"name":"Silicon disulfide","formula":"SiS₂","equation":"Reference entry only — no preparation or mixing procedure is represented for SiS₂.","type":"Binary compound","state":"Solid","appearance":"Solid compound under ordinary reference conditions","properties":"Silicon disulfide is a documented binary compound with formula SiS₂. Its properties depend on its crystal or molecular structure.","uses":"A documented silicon sulfide studied in inorganic and glass-related chemistry.","fact":"SiS₂ is the conventional formula for Silicon disulfide."},
+  "F+Si":{"name":"Silicon tetrafluoride","formula":"SiF₄","equation":"Reference entry only — no preparation or mixing procedure is represented for SiF₄.","type":"Binary compound","state":"Gas","appearance":"Colourless gas under ordinary reference conditions","properties":"Silicon tetrafluoride is a documented binary compound with formula SiF₄. Its properties depend on its crystal or molecular structure.","uses":"A silicon halide studied in semiconductor and inorganic-process chemistry.","fact":"SiF₄ is the conventional formula for Silicon tetrafluoride."},
+  "Li+N":{"name":"Lithium nitride","formula":"Li₃N","equation":"6Li + N₂ → 2Li₃N","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Lithium nitride is a binary compound represented by the formula Li₃N. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula Li₃N gives the atom ratio represented for Lithium nitride."},
+  "Ca+H":{"name":"Calcium hydride","formula":"CaH₂","equation":"Ca + H₂ → CaH₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Calcium hydride is a binary compound represented by the formula CaH₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula CaH₂ gives the atom ratio represented for Calcium hydride."},
+  "Li+H":{"name":"Lithium hydride","formula":"LiH","equation":"2Li + H₂ → 2LiH","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Lithium hydride is a binary compound represented by the formula LiH. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula LiH gives the atom ratio represented for Lithium hydride."},
+  "Mg+H":{"name":"Magnesium hydride","formula":"MgH₂","equation":"Mg + H₂ → MgH₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Magnesium hydride is a binary compound represented by the formula MgH₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula MgH₂ gives the atom ratio represented for Magnesium hydride."},
+  "Na+H":{"name":"Sodium hydride","formula":"NaH","equation":"2Na + H₂ → 2NaH","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Sodium hydride is a binary compound represented by the formula NaH. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula NaH gives the atom ratio represented for Sodium hydride."},
+  "B+F":{"name":"Boron trifluoride","formula":"BF₃","equation":"2B + 3F₂ → 2BF₃","type":"Molecular compound","state":"Gas","appearance":"Gas at ordinary room conditions in this reference entry","properties":"Boron trifluoride is a binary compound represented by the formula BF₃. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula BF₃ gives the atom ratio represented for Boron trifluoride."},
+  "F+S":{"name":"Sulfur hexafluoride","formula":"SF₆","equation":"S + 3F₂ → SF₆","type":"Molecular compound","state":"Gas","appearance":"Gas at ordinary room conditions in this reference entry","properties":"Sulfur hexafluoride is a binary compound represented by the formula SF₆. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula SF₆ gives the atom ratio represented for Sulfur hexafluoride."},
+  "F+Xe":{"name":"Xenon difluoride","formula":"XeF₂","equation":"Xe + F₂ → XeF₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Xenon difluoride is a binary compound represented by the formula XeF₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula XeF₂ gives the atom ratio represented for Xenon difluoride."},
+  "C+Ca":{"name":"Calcium carbide","formula":"CaC₂","equation":"Ca + 2C → CaC₂","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Calcium carbide is a binary compound represented by the formula CaC₂. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula CaC₂ gives the atom ratio represented for Calcium carbide."},
+  "Al+C":{"name":"Aluminium carbide","formula":"Al₄C₃","equation":"4Al + 3C → Al₄C₃","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Aluminium carbide is a binary compound represented by the formula Al₄C₃. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula Al₄C₃ gives the atom ratio represented for Aluminium carbide."},
+  "C+Ti":{"name":"Titanium carbide","formula":"TiC","equation":"Ti + C → TiC","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Titanium carbide is a binary compound represented by the formula TiC. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula TiC gives the atom ratio represented for Titanium carbide."},
+  "C+Zr":{"name":"Zirconium carbide","formula":"ZrC","equation":"Zr + C → ZrC","type":"Binary compound","state":"Solid","appearance":"Solid at ordinary room conditions in this reference entry","properties":"Zirconium carbide is a binary compound represented by the formula ZrC. Its structure, bonding, and properties are characteristic of this substance.","uses":"Included as a reference example for studying binary compounds, chemical formulas, and bonding; this entry is not a preparation or handling guide.","fact":"The formula ZrC gives the atom ratio represented for Zirconium carbide."}
+};
+
+
+// Additional curated reaction models. These are screen-only educational
+// representations; they are not instructions for carrying out experiments.
+const extraReactionData = [
+ ["H+N","Ammonia","NH₃","N₂ + 3H₂ → 2NH₃","Molecular compound","Gas","Ammonia is used industrially to make fertilisers and is an important nitrogen-containing feedstock."],
+ ["Br+H","Hydrogen bromide","HBr","H₂ + Br₂ → 2HBr","Molecular compound","Gas","Hydrogen bromide is used in specialised chemical manufacturing and laboratory research; it is corrosive and hazardous."],
+ ["H+I","Hydrogen iodide","HI","H₂ + I₂ → 2HI","Molecular compound","Gas","Hydrogen iodide is used in specialist chemical synthesis and research; it is corrosive and hazardous."],
+ ["F+H","Hydrogen fluoride","HF","H₂ + F₂ → 2HF","Molecular compound","Gas","Hydrogen fluoride is used in specialised industrial chemistry, including fluorine-containing material production; it is extremely hazardous."],
+ ["Na+S","Sodium sulfide","Na₂S","2Na + S → Na₂S","Ionic compound","Solid","Used in some leather-processing, paper-making and chemical-manufacturing processes. It can release toxic gas if mishandled."],
+ ["K+S","Potassium sulfide","K₂S","2K + S → K₂S","Ionic compound","Solid","Used mainly in specialised chemical synthesis and research; it is not a household material."],
+ ["F+Na","Sodium fluoride","NaF","2Na + F₂ → 2NaF","Ionic compound","Solid","Used in carefully controlled amounts in some dental products to help prevent tooth decay."],
+ ["Ca+F","Calcium fluoride","CaF₂","Ca + F₂ → CaF₂","Ionic compound","Solid","Occurs naturally as fluorite and is used in optics and as a flux in metal processing."],
+ ["Al+F","Aluminium fluoride","AlF₃","2Al + 3F₂ → 2AlF₃","Ionic compound","Solid","Used in aluminium production to help adjust the properties of the molten electrolyte."],
+ ["F+Li","Lithium fluoride","LiF","2Li + F₂ → 2LiF","Ionic compound","Solid","Used in specialised optical materials and some radiation-detection and nuclear applications."],
+ ["Ba+Cl","Barium chloride","BaCl₂","Ba + Cl₂ → BaCl₂","Ionic compound","Solid","Used in specialised laboratory analysis and industrial processes; soluble barium salts are toxic."],
+ ["Br+Ca","Calcium bromide","CaBr₂","Ca + Br₂ → CaBr₂","Ionic compound","Solid","Used in some industrial brines and specialised drilling-fluid formulations."],
+ ["Al+Br","Aluminium bromide","AlBr₃","2Al + 3Br₂ → 2AlBr₃","Molecular compound","Solid","Used as a catalyst in selected organic-chemistry manufacturing and research."],
+ ["C+F","Carbon tetrafluoride","CF₄","C + 2F₂ → CF₄","Molecular compound","Gas","Used in semiconductor manufacturing and plasma processes; it is a very persistent greenhouse gas."],
+ ["C+Cl","Carbon tetrachloride","CCl₄","C + 2Cl₂ → CCl₄","Molecular compound","Liquid","Historically used as a solvent and in fire extinguishers; now heavily restricted because of toxicity and environmental harm."],
+ ["Cl+S","Disulfur dichloride","S₂Cl₂","2S + Cl₂ → S₂Cl₂","Molecular compound","Liquid","Used in some specialised rubber-processing and chemical-synthesis applications; corrosive and hazardous."],
+ ["Cl+Fe","Iron(III) chloride","FeCl₃","2Fe + 3Cl₂ → 2FeCl₃","Ionic compound","Solid","Used in drinking-water and wastewater treatment as a coagulant, and in printed-circuit-board etching."],
+ ["Cl+Zn","Zinc chloride","ZnCl₂","Zn + Cl₂ → ZnCl₂","Ionic compound","Solid","Used in selected soldering fluxes, batteries and chemical manufacturing; corrosive."],
+ ["Ag+I","Silver iodide","AgI","2Ag + I₂ → 2AgI","Ionic compound","Solid","Used in photographic materials and in specialised cloud-seeding research." ]
+];
+
+for (const [key,name,formula,equation,type,state,uses] of extraReactionData) {
+ const appearance = state === "Gas" ? "Colourless gas in this simplified model" : state === "Liquid" ? "Liquid in this simplified model" : "Solid in this simplified model";
+ reactions[key] = {name,formula,equation,type,state,appearance,
+  properties:`${name} (${formula}) is a ${type.toLowerCase()}. Its physical and chemical behaviour depends on its bonding and structure.`,
+  uses, fact:`${formula} is the chemical formula shown for ${name}.`};
+}
+
+
+// Generate the 500 offline virtual reaction outcomes from the local compound catalogue.
+// These are formula-reference simulations, not predictions or instructions for mixing.
+const originalReactionRecords = Object.values(reactions);
+const reactionVariantsByPair = new Map();
+const catalogueReactionKeys = new Set();
+function formulaElementCounts(formula){
+ const counts={};
+ const plain=String(formula).replace(/[₀-₉]/g,ch=>"₀₁₂₃₄₅₆₇₈₉".indexOf(ch));
+ for(const m of plain.matchAll(/([A-Z][a-z]?)([0-9]*)/g)) counts[m[1]]=Number(m[2]||1);
+ return counts;
+}
+function reducedElementRatio(counts,symbols){
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ const a=Number(counts[symbols[0]]||1), b=Number(counts[symbols[1]]||1);
+ const d=gcd(a,b);
+ return `${a/d}:${b/d}`;
+}
+for(const compound of compoundCatalog){
+ const symbols=symbolsInFormula(compound.formula).sort();
+ if(symbols.length!==2) continue;
+ const pair=symbols.join("+");
+ const ratio=reducedElementRatio(formulaElementCounts(compound.formula),symbols);
+ const variants=reactionVariantsByPair.get(pair)||[];
+ const key=variants.length?`${pair}#${variants.length+1}`:pair;
+ const old=originalReactionRecords.find(r=>r.formula===compound.formula);
+ reactions[key]=old?{...old,name:compound.name,formula:compound.formula}:{
+  name:compound.name, formula:compound.formula,
+  equation:`Virtual reference result: ${compound.formula}`,
+  type:"Binary compound reference",
+  state:compound.formula==="H₂O"?"Liquid":compound.formula==="CO₂"?"Gas":"Solid",
+  appearance:"Offline educational reference entry",
+  properties:`${compound.name} (${compound.formula}) is a binary-compound reference for formula recognition. This virtual result does not predict laboratory behaviour.`,
+  uses:"Educational reference only; no preparation or handling instructions are provided.",
+  fact:`The catalogue records ${compound.formula} for ${symbols.join(" and ")}.`
+ };
+ catalogueReactionKeys.add(key);
+ variants.push({key,ratio});
+ reactionVariantsByPair.set(pair,variants);
+}
+for(const key of Object.keys(reactions)) if(!catalogueReactionKeys.has(key)) delete reactions[key];
+
+// Replace vague placeholder uses with real-world examples where established.
+const practicalUses = {
+ "H₂O":"Water is used for drinking, cooking, washing, irrigation, cooling machinery, generating steam for electricity and as a solvent in countless processes.",
+ "CO₂":"Carbon dioxide is used to carbonate drinks, in some fire extinguishers, as dry ice for cooling, and to enrich greenhouse atmospheres for plant growth.",
+ "MgO":"Magnesium oxide is used in heat-resistant furnace linings, some antacid products and as an insulating material in heating elements.",
+ "Fe₂O₃":"Iron(III) oxide is an important iron ore (hematite), and is used in pigments and polishing compounds.",
+ "CuO":"Copper(II) oxide is used in ceramics and glass pigments, and in some catalysts and materials research.",
+ "CaO":"Calcium oxide (quicklime) is used in cement and steel production, soil treatment and water-treatment processes.",
+ "Al₂O₃":"Aluminium oxide is used as an abrasive, in sandpaper and grinding tools, in ceramics, and as the source material for aluminium production.",
+ "ZnO":"Zinc oxide is used in some sunscreens, skin-protective creams, rubber manufacture, paints and ceramics.",
+ "SiO₂":"Silicon dioxide is the main component of many types of glass and is used in concrete, ceramics and electronic materials.",
+ "SO₂":"Sulfur dioxide is used as a preservative in some foods and drinks, and in the manufacture of sulfuric acid; it is also an air pollutant.",
+ "P₄O₁₀":"Phosphorus pentoxide is used as a powerful drying agent in specialised chemical processes and to manufacture phosphoric acid.",
+ "NO":"Nitrogen monoxide is used in controlled medical settings and scientific research; it is also formed naturally in the atmosphere and in the body.",
+ "SnO₂":"Tin(IV) oxide is used in gas-sensing devices, ceramic glazes and transparent conductive coatings.",
+ "MnO₂":"Manganese dioxide is used in common alkaline and zinc-carbon batteries, glassmaking and as a catalyst.",
+ "TiO₂":"Titanium dioxide is widely used as a white pigment in paints, plastics and paper, and in some sunscreens.",
+ "NaCl":"Sodium chloride is table salt: it is used to season and preserve food, prepare saline solutions, and manufacture chlorine and sodium hydroxide.",
+ "KCl":"Potassium chloride is used in fertilisers, some salt substitutes and selected medical electrolyte preparations under professional guidance.",
+ "MgCl₂":"Magnesium chloride is used for dust control, de-icing, and as a source of magnesium in several industrial processes.",
+ "CaCl₂":"Calcium chloride is used for road de-icing, moisture control, concrete applications and as a firming agent in some foods.",
+ "AgCl":"Silver chloride is light-sensitive and has been used in photographic materials and reference electrodes.",
+ "HCl":"Hydrogen chloride dissolved in water forms hydrochloric acid, used in metal cleaning, pH control and chemical manufacturing.",
+ "CH₄":"Methane is the main component of natural gas and is used as a fuel and as a starting material for making hydrogen and chemicals.",
+ "SiC":"Silicon carbide is used in tough abrasives, high-temperature ceramics, and power-electronic components.",
+ "BN":"Boron nitride is used in high-temperature lubricants, insulating ceramics and heat-management materials.",
+ "AlN":"Aluminium nitride is used in electronic substrates and components that need to conduct heat while remaining electrically insulating.",
+ "Si₃N₄":"Silicon nitride is used in high-strength engineering ceramics, bearings and some engine components.",
+ "ZnS":"Zinc sulfide is used in phosphorescent materials, infrared optical components and specialised pigments.",
+ "PbS":"Lead(II) sulfide is a naturally occurring lead ore (galena) and has been used in infrared detectors; lead compounds are toxic.",
+ "Ag₂S":"Silver sulfide is the dark tarnish that forms on silver objects and is studied in solid-state materials research."
+};
+for (const product of Object.values(reactions)) {
+ if (practicalUses[product.formula]) product.uses = practicalUses[product.formula];
+}
+
+let selected=[];
+let focusedSymbol=null;
+let currentProduct=null;
+let animationTimer=null;
+
+// Offline catalogue: 132 curated binary-compound records. No network requests are used.
+function getReactionCount(){
+ return compoundCatalog.length;
+}
+
+function updateReactionCount(){
+ const counter=document.getElementById("reactionCount");
+ if(counter) counter.innerText=`Offline compound catalogue: ${getReactionCount()} / ${MAX_REACTIONS} records · ${Object.keys(reactions).length} virtual reaction simulations`;
+}
+
+// Return the registered partner symbols for one selected element.
+function getAvailablePartners(symbol){
+ const partners = new Set();
+ const selectedSymbol = String(symbol || "").trim();
+ if(!selectedSymbol) return partners;
+ compoundCatalog.forEach(item=>{
+  const parts=symbolsInFormula(item.formula);
+  if(parts.includes(selectedSymbol)) parts.forEach(part=>{if(part!==selectedSymbol) partners.add(part);});
+ });
+ return partners;
+}
+
+// Highlight every periodic-table card, including the lab and full-table views.
+function highlightBondingElements(){
+ const cards=document.querySelectorAll(".element[data-symbol]");
+ const partnerSet=focusedSymbol ? getAvailablePartners(focusedSymbol) : new Set();
+ cards.forEach(card=>{
+  const symbol=card.dataset.symbol;
+  card.classList.remove("selected-element","focused-element","bond-available","bond-unavailable");
+  if(symbol===focusedSymbol){
+   card.classList.add("focused-element");
+  }else if(focusedSymbol && partnerSet.has(symbol)){
+   card.classList.add("bond-available");
+  }else if(focusedSymbol){
+   card.classList.add("bond-unavailable");
+  }
+ });
+}
+
+function addElement(symbol){
+ if(!document.getElementById("gloves").checked){
+  document.getElementById("labMessage").innerHTML="⚠️ SAFETY LOCK: Enable virtual safety gloves before selecting experiment materials.";
+  playUiSound("error");
+  return;
+ }
+ if(selected.length>=MAX_MIXING_CAPACITY){
+  document.getElementById("labMessage").innerText=`The reaction chamber is full (${MAX_MIXING_CAPACITY} element units maximum).`;
+  playUiSound("error");
+  return;
+ }
+ // Deliberately do not reject duplicates: repeated element units are supported.
+ selected.push(symbol);
+ currentProduct=null;
+ updateBeaker();
+ highlightBondingElements();
+ document.getElementById("labMessage").innerText=`${symbol} added to the virtual reaction chamber.`;
+ playUiSound("click");
+}
+
+function dropElement(event){
+ event.preventDefault();
+ const symbol=event.dataTransfer.getData("symbol");
+ if(symbol) addElement(symbol);
+}
+
+function updateBeaker(){
+ const beakerSymbols=document.getElementById("beakerSymbols");
+ beakerSymbols.innerHTML=selected.map((symbol,index)=>`<span title="Element unit ${index+1}">${symbol}</span>`).join("");
+ document.getElementById("selectionCount").innerText=`Selected elements: ${selected.length}/${MAX_MIXING_CAPACITY}`;
+ document.getElementById("liquid").style.height=selected.length?`${Math.min(85,15+selected.length*6)}%`:"0";
+}
+
+// Existing records describe pairs of different elements. Repeated copies are
+// accepted as mixture units; the pair lookup uses the two distinct symbols.
+function getReactionKey(){
+ const distinct=[...new Set(selected)].sort();
+ if(distinct.length!==2) return null;
+ const pair=distinct.join("+"), variants=reactionVariantsByPair.get(pair)||[];
+ if(!variants.length) return null;
+ if(variants.length===1) return variants[0].key;
+ const counts={};
+ selected.forEach(s=>counts[s]=(counts[s]||0)+1);
+ const ratio=reducedElementRatio(counts,distinct);
+ return (variants.find(v=>v.ratio===ratio)||variants[0]).key;
+}
+
+function mix(){
+ const message=document.getElementById("labMessage");
+ if(!document.getElementById("gloves").checked){
+  message.innerHTML="⚠️ SAFETY LOCK: Enable virtual gloves before starting.";
+  playUiSound("error");
+  return;
+ }
+ if(selected.length<2){
+  message.innerText="Select at least two element units first.";
+  playUiSound("error");
+  return;
+ }
+ const distinct=[...new Set(selected)];
+ const key=getReactionKey();
+ document.getElementById("reactionAnimation").innerHTML='<span class="bubble">✦ ⚡ ✦ 🫧 ✦</span> SIMULATING...';
+ document.getElementById("beaker").style.boxShadow="0 0 35px #55eee8";
+ clearTimeout(animationTimer);
+ animationTimer=setTimeout(()=>{
+  document.getElementById("beaker").style.boxShadow="";
+  if(key && reactions[key]){
+   playLabTone(true);
+   playBubbleSound();
+   currentProduct=reactions[key];
+   message.innerHTML=`<h3>✓ SIMULATION COMPLETE</h3><b>${currentProduct.name}</b><br>Formula: ${currentProduct.formula}<br><p>Element units selected: ${selected.join(" + ")}</p><p>Visit the microscope station to analyse your compound.</p>`;
+   document.getElementById("reactionAnimation").innerHTML="✨ VIRTUAL REACTION SUCCESSFUL ✨";
+   document.getElementById("magnify").innerText=currentProduct.formula;
+  }else{
+   playLabTone(false);
+   currentProduct=null;
+   const reason=distinct.length>2?"This mixture contains more than two different elements, and no multi-element reaction record is currently registered.":distinct.length===1?"The selected units contain only one distinct element. Choose a different element to form a registered pair.":"This element pair is not currently in the reaction database.";
+   message.innerHTML=`<h3>⚠️ SIMULATION UNAVAILABLE</h3>${reason}<p>The offline catalogue contains ${getReactionCount()} documented records. An unavailable simulation does not prove that a combination is impossible or safe. An unavailable simulation does not prove that a combination is impossible or safe.</p>`;
+   document.getElementById("reactionAnimation").innerText="SIMULATION NOT AVAILABLE";
+  }
+ },1200);
+}
+
+// Optional, synthesized ambience: no external audio files or network requests.
+let audioContext=null, ambienceNodes=[], ambienceOn=false, soundVolume=0.22;
+function setSoundVolume(value){soundVolume=Number(value)/100;if(ambienceOn) ambienceNodes.forEach(n=>{if(n.gain)n.gain.gain.value=soundVolume*0.12;});}
+function toggleAmbience(){
+ const button=document.getElementById("soundToggle");
+ if(ambienceOn){ambienceNodes.forEach(n=>{try{n.stop&&n.stop();}catch(e){}});ambienceNodes=[];ambienceOn=false;button.innerText="Enable sounds";document.getElementById("soundStatus").innerText="Sounds off";return;}
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){document.getElementById("soundStatus").innerText="Audio unavailable";return;}
+ audioContext=audioContext||new AC();audioContext.resume();
+ const hum=audioContext.createOscillator(),gain=audioContext.createGain(),filter=audioContext.createBiquadFilter();
+ hum.type="sine";hum.frequency.value=58;filter.type="lowpass";filter.frequency.value=130;gain.gain.value=soundVolume*0.12;hum.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);hum.start();
+ ambienceNodes=[hum,gain];ambienceOn=true;button.innerText="Mute sounds";document.getElementById("soundStatus").innerText="Soft lab hum on";
+}
+
+// Original procedural ambient music. It is synthesized in-browser; no audio files or network requests.
+let labMusicOn=false, musicTimer=null, musicGain=null, musicStep=0, musicVolume=0.30;
+const musicNotes=[261.63,329.63,392.00,329.63,293.66,349.23,440.00,349.23,
+                  246.94,311.13,369.99,311.13,220.00,293.66,349.23,293.66];
+function setMusicVolume(value){
+ musicVolume=Number(value)/100;
+ if(musicGain && audioContext) musicGain.gain.setTargetAtTime(labMusicOn?musicVolume*0.26:0,audioContext.currentTime,0.08);
+}
+function scheduleMusicNote(frequency, start, duration, volume, type="sine"){
+ const osc=audioContext.createOscillator(), env=audioContext.createGain();
+ osc.type=type; osc.frequency.setValueAtTime(frequency,start);
+ env.gain.setValueAtTime(0.0001,start);
+ env.gain.exponentialRampToValueAtTime(Math.max(0.0002,volume),start+0.07);
+ env.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+ osc.connect(env);env.connect(musicGain);osc.start(start);osc.stop(start+duration+0.03);
+}
+function musicTick(){
+ if(!labMusicOn || !audioContext)return;
+ const t=audioContext.currentTime+0.035;
+ const scale=[261.63,329.63,392.00,493.88,523.25,493.88,392.00,329.63,
+              293.66,349.23,440.00,523.25,587.33,523.25,440.00,349.23];
+ const note=scale[musicStep%scale.length];
+ scheduleMusicNote(note,t,0.27,0.105,"triangle");
+ scheduleMusicNote(note*2,t+0.015,0.18,0.018,"sine");
+ if(musicStep%4===0){
+  const bass=[130.81,146.83,164.81,123.47][Math.floor(musicStep/4)%4];
+  scheduleMusicNote(bass,t,0.78,0.075,"sawtooth");
+  scheduleMusicNote(bass*2,t+0.02,0.48,0.025,"triangle");
+ }
+ // Gentle synthetic kick/snare-like percussion; no audio files or network.
+ if(musicStep%2===0){
+  const drum=audioContext.createOscillator(), env=audioContext.createGain();
+  drum.type="sine"; drum.frequency.setValueAtTime(105,t);
+  drum.frequency.exponentialRampToValueAtTime(48,t+0.12);
+  env.gain.setValueAtTime(0.0001,t);
+  env.gain.exponentialRampToValueAtTime(0.035,t+0.008);
+  env.gain.exponentialRampToValueAtTime(0.0001,t+0.15);
+  drum.connect(env);env.connect(musicGain);drum.start(t);drum.stop(t+0.17);
+ }
+ if(musicStep%4===2){
+  const noise=audioContext.createBufferSource();
+  const buffer=audioContext.createBuffer(1,Math.floor(audioContext.sampleRate*0.09),audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length);
+  noise.buffer=buffer;
+  const filter=audioContext.createBiquadFilter(), env=audioContext.createGain();
+  filter.type="highpass";filter.frequency.value=3200;
+  env.gain.setValueAtTime(0.018,t);env.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+  noise.connect(filter);filter.connect(env);env.connect(musicGain);noise.start(t);noise.stop(t+0.1);
+ }
+ musicStep++;
+ musicTimer=setTimeout(musicTick,300);
+}
+async function toggleLabMusic(){
+ const button=document.getElementById("musicToggle");
+ const status=document.getElementById("soundStatus");
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){status.innerText="Audio unavailable in this browser";return;}
+ if(labMusicOn){
+  labMusicOn=false;clearTimeout(musicTimer);musicTimer=null;
+  if(musicGain && audioContext)musicGain.gain.setTargetAtTime(0,audioContext.currentTime,0.08);
+  button.innerText="Play lab music";status.innerText="Lab music paused";return;
+ }
+ audioContext=audioContext||new AC();
+ await audioContext.resume();
+ musicGain=audioContext.createGain();
+ musicGain.gain.value=0;
+ musicGain.connect(audioContext.destination);
+ musicGain.gain.setTargetAtTime(musicVolume*0.26,audioContext.currentTime,0.25);
+ labMusicOn=true;musicStep=0;
+ button.innerText="Pause lab music";status.innerText="Original ambient lab music playing";
+ musicTick();
+}
+
+function playLabTone(success=true){
+ if(!ambienceOn||!audioContext)return;
+ const notes=success?[523.25,659.25,783.99]:[196,146.83];
+ notes.forEach((frequency,index)=>{
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type=success?"sine":"triangle";osc.frequency.value=frequency;
+  const start=audioContext.currentTime+index*0.09;
+  gain.gain.setValueAtTime(0.0001,start);
+  gain.gain.exponentialRampToValueAtTime(Math.max(0.001,soundVolume*(success?0.055:0.045)),start+0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001,start+0.32);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(start);osc.stop(start+0.34);
+ });
+}
+function playUiSound(kind="click"){
+ if(!ambienceOn||!audioContext)return;
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ const settings={click:[kind==="drop"?740:480,0.055],success:[880,0.14],error:[180,0.12],page:[620,0.045]};
+ const [frequency,duration]=settings[kind]||settings.click;
+ osc.type=kind==="error"?"triangle":"sine";osc.frequency.setValueAtTime(frequency,audioContext.currentTime);
+ gain.gain.setValueAtTime(0.0001,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(Math.max(0.001,soundVolume*0.045),audioContext.currentTime+0.012);
+ gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+duration);
+ osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+duration+0.02);
+}
+// A soft, short bubbling texture accompanies successful virtual reactions.
+function playBubbleSound(){
+ if(!ambienceOn||!audioContext)return;
+ for(let i=0;i<4;i++){
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  const start=audioContext.currentTime+i*0.11;
+  osc.type="sine";osc.frequency.setValueAtTime(260+i*95,start);osc.frequency.exponentialRampToValueAtTime(520+i*100,start+0.08);
+  gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(Math.max(0.001,soundVolume*0.025),start+0.015);gain.gain.exponentialRampToValueAtTime(0.0001,start+0.12);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start(start);osc.stop(start+0.13);
+ }
+}
+document.addEventListener("click",event=>{
+ const button=event.target.closest("button");
+ if(button && !button.disabled && button.id!=="soundToggle") playUiSound("click");
+});
+
+function resetLab(){
+ clearTimeout(animationTimer);
+ selected=[];
+ focusedSymbol=null;
+ currentProduct=null;
+ updateBeaker();
+ highlightBondingElements();
+ document.getElementById("labMessage").innerText="Reaction chamber reset. Ready for another virtual simulation.";
+ document.getElementById("reactionAnimation").innerText="Awaiting elements...";
+ document.getElementById("magnify").innerText="?";
+ document.getElementById("beaker").style.boxShadow="";
+}
+
+// ====================================
+// 5. MICROSCOPE EXAMINATION
+// ====================================
+
+function examine() {
+ const board=document.getElementById("examBoard");
+
+ if(!currentProduct) {
+  board.innerHTML="<h3>LABORATORY REPORT</h3>No verified compound is available. Complete a supported simulation first.";
+  return;
+ }
+
+ const p=currentProduct;
+
+ board.innerHTML=`
+ <h3>🔬 SCIENTIFIC ANALYSIS REPORT</h3>
+ <hr>
+ <b>Compound name:</b> ${p.name}<br>
+ <b>Chemical formula:</b> ${p.formula}<br>
+ <b>Reaction equation:</b> ${p.equation}<br>
+ <b>Compound type:</b> ${p.type}<br>
+ <b>Physical state:</b> ${p.state}<br>
+ <b>Appearance:</b> ${p.appearance}<br>
+ <hr>
+ <b>PROPERTIES</b><br>
+ ${p.properties}<br><br>
+ <b>USES</b><br>
+ ${p.uses}<br><br>
+ <b>SCIENTIFIC FACT</b><br>
+ ${p.fact}<br>
+ <hr>
+ <small>Report generated by Periodic Lab 2.0. Educational information only.</small>
+ `;
+
+ document.getElementById("magnify").innerText=p.formula;
+}
+
+// ====================================
+// 6. RESEARCH JOURNAL
+// ====================================
+
+function getJournal() {
+ try {
+  return JSON.parse(localStorage.getItem("periodicLabJournal")||"[]");
+ } catch {
+  return [];
+ }
+}
+
+function saveCompound() {
+ if(!currentProduct) {
+  alert("Complete a supported simulation first!");
+  return;
+ }
+
+ const journal=getJournal();
+
+ if(journal.some(p=>p.formula===currentProduct.formula)) {
+  alert("This compound is already in your journal!");
+  return;
+ }
+
+ journal.push(currentProduct);
+ localStorage.setItem("periodicLabJournal",JSON.stringify(journal));
+
+ renderJournal();
+ alert("Compound successfully added to your research journal!");
+}
+
+function renderJournal() {
+ const journal=getJournal();
+ const container=document.getElementById("journalList");
+
+ if(!journal.length) {
+  container.innerHTML="No compounds discovered yet. Visit the laboratory!";
+  return;
+ }
+
+ container.innerHTML=journal.map((p,i)=>`
+ <div class="journal-card">
+  <h3>📘 ${p.name}</h3>
+  <h2>${p.formula}</h2>
+  <p><b>Type:</b> ${p.type}</p>
+  <p><b>State:</b> ${p.state}</p>
+  <p>${p.properties}</p>
+  <button onclick="journalExamine(${i})">Read Report</button>
+ </div>
+ `).join("");
+}
+
+function journalExamine(index) {
+ const p=getJournal()[index];
+ currentProduct=p;
+
+ document.getElementById("examBoard").innerHTML=`
+ <h3>📚 JOURNAL RESEARCH REPORT</h3>
+ <hr>
+ <b>${p.name}</b><br>
+ Formula: ${p.formula}<br>
+ Equation: ${p.equation}<br>
+ Type: ${p.type}<br>
+ State: ${p.state}<br>
+ Appearance: ${p.appearance}<br>
+ <hr>
+ <b>Properties:</b><br>${p.properties}<br><br>
+ <b>Uses:</b><br>${p.uses}<br><br>
+ <b>Scientific fact:</b><br>${p.fact}
+ `;
+
+ document.getElementById("magnify").innerText=p.formula;
+ showPage("exam",document.querySelectorAll("nav button")[2]);
+}
+
+function clearJournal() {
+ if(confirm("Are you sure you want to clear your research journal?")) {
+  localStorage.removeItem("periodicLabJournal");
+  renderJournal();
+ }
+}
+
+// ====================================
+// 7. CHEMISTRY QUIZ
+// ====================================
+
+const questions=[
+ {
+  q:"What is the chemical symbol for Gold?",
+  options:["Ag","Au","Go","Gd"],
+  answer:1,
+  fact:"Au comes from the Latin name Aurum."
+ },
+ {
+  q:"What is the atomic number of Carbon?",
+  options:["4","6","8","12"],
+  answer:1,
+  fact:"Carbon has six protons."
+ },
+ {
+  q:"Which element is a noble gas?",
+  options:["Oxygen","Sodium","Neon","Iron"],
+  answer:2,
+  fact:"Neon belongs to Group 18."
+ },
+ {
+  q:"What is the chemical formula for water?",
+  options:["CO₂","NaCl","H₂O","O₂"],
+  answer:2,
+  fact:"A water molecule contains two hydrogen atoms and one oxygen atom."
+ },
+ {
+  q:"Which element has the symbol Fe?",
+  options:["Fluorine","Iron","Francium","Fermium"],
+  answer:1,
+  fact:"Fe comes from the Latin word Ferrum."
+ },
+ {
+  q:"Which element has atomic number 1?",
+  options:["Helium","Hydrogen","Lithium","Oxygen"],
+  answer:1,
+  fact:"Hydrogen is the first element in the periodic table."
+ },
+ {
+  q:"Which of these is a halogen?",
+  options:["Chlorine","Neon","Calcium","Copper"],
+  answer:0,
+  fact:"Chlorine belongs to Group 17."
+ },
+ {
+  q:"What is the chemical formula of sodium chloride?",
+  options:["NaO","NaCl","Cl₂","Na₂O"],
+  answer:1,
+  fact:"Sodium chloride is common table salt."
+ },
+ {
+  q:"Which element has the symbol O?",
+  options:["Gold","Osmium","Oxygen","Oganesson"],
+  answer:2,
+  fact:"Oxygen has atomic number 8."
+ },
+ {
+  q:"How many officially recognised elements are there?",
+  options:["92","100","118","120"],
+  answer:2,
+  fact:"The periodic table currently contains 118 recognised elements."
+ }
+];
+
+let questionIndex=0;
+let score=0;
+let answered=false;
+
+function loadQuestion() {
+ const q=questions[questionIndex];
+
+ document.getElementById("quizProgress").innerText=
+ `Question ${questionIndex+1} of ${questions.length}`;
+
+ document.getElementById("question").innerText=q.q;
+ document.getElementById("quizFeedback").innerText="";
+ document.getElementById("nextQuestion").disabled=true;
+
+ answered=false;
+
+ document.getElementById("options").innerHTML=
+ q.options.map((option,i)=>`
+ <button class="quiz-option" onclick="answerQuestion(${i},this)">
+ ${option}
+ </button>
+ `).join("");
+
+ document.getElementById("score").innerText=score;
+}
+
+function answerQuestion(choice,button) {
+ if(answered) return;
+ answered=true;
+
+ const q=questions[questionIndex];
+ const buttons=document.querySelectorAll(".quiz-option");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q.answer) b.classList.add("correct");
+ });
+
+ if(choice===q.answer) {
+  score+=10;
+  document.getElementById("quizFeedback").innerHTML=
+   "✓ Correct! +10 points<br>"+q.fact;
+ } else {
+  button.classList.add("wrong");
+  document.getElementById("quizFeedback").innerHTML=
+   "Not quite! Correct answer: "+q.options[q.answer]+
+   "<br>"+q.fact;
+ }
+
+ document.getElementById("score").innerText=score;
+ document.getElementById("nextQuestion").disabled=false;
+}
+
+function nextQuestion() {
+ if(!answered) return;
+
+ questionIndex++;
+
+ if(questionIndex>=questions.length) {
+  document.getElementById("question").innerText=
+   "🏆 QUIZ COMPLETED!";
+  document.getElementById("options").innerHTML="";
+  document.getElementById("quizFeedback").innerHTML=
+   `Your final score: ${score}/${questions.length*10}<br>
+   ${score>=80?"Excellent chemistry knowledge!":score>=50?"Good work! Keep learning.":"Keep practising. You can do it!"}`;
+
+  document.getElementById("quizProgress").innerText="Challenge completed";
+  document.getElementById("nextQuestion").disabled=true;
+  return;
+ }
+
+ loadQuestion();
+}
+
+function restartQuiz() {
+ questionIndex=0;
+ score=0;
+ loadQuestion();
+}
+
+
+// ====================================
+// 8. OFFLINE SIMULATION LIBRARY
+// ====================================
+// 500 formation-reference entries + 500 formula-analysis entries +
+// 500 properties-explorer entries = 1,500 learning scenarios.
+// Analysis modes do not claim that a chemical reaction occurs.
+const simulationScenarios = [];
+const recordByFormula = new Map(Object.values(reactions).map(record=>[record.formula,record]));
+
+for(const record of Object.values(reactions)){
+ simulationScenarios.push({
+  mode:"formation", modeLabel:"FORMATION REFERENCE",
+  title:record.name, formula:record.formula,
+  summary:"Explore the catalogue's symbolic formation reference and balanced-equation example where available.",
+  record
+ });
+}
+for(const compound of compoundCatalog){
+ const counts=formulaElementCounts(compound.formula);
+ const symbols=symbolsInFormula(compound.formula);
+ const atomTotal=Object.values(counts).reduce((a,b)=>a+b,0);
+ const breakdown=symbols.map(symbol=>`${elementMap[symbol]?.name||symbol}: ${counts[symbol]||1}`).join(", ");
+ simulationScenarios.push({
+  mode:"formula", modeLabel:"FORMULA ANALYSIS",
+  title:compound.name, formula:compound.formula,
+  summary:`Formula contains ${symbols.length} element type(s) and ${atomTotal} total atom(s) per formula unit. ${breakdown}.`,
+  record:recordByFormula.get(compound.formula)||{
+   name:compound.name,formula:compound.formula,
+   equation:"Formula reference only — no reaction is implied.",
+   type:"Formula analysis",state:"Reference entry",
+   appearance:"Not assessed in this formula-analysis scenario.",
+   properties:`The formula ${compound.formula} contains ${breakdown}. Total atoms per formula unit: ${atomTotal}.`,
+   uses:"Educational formula-recognition exercise only.",
+   fact:`The displayed formula is ${compound.formula}.`
+  }
+ });
+}
+for(const compound of compoundCatalog){
+ const record=recordByFormula.get(compound.formula)||{
+  name:compound.name,formula:compound.formula,
+  equation:"Properties reference only — no reaction is implied.",
+  type:"Compound reference",state:"Not specified",
+  appearance:"Not specified in this reference entry.",
+  properties:"A properties reference entry for formula recognition.",
+  uses:"Educational reference only.",
+  fact:`The displayed formula is ${compound.formula}.`
+ };
+ simulationScenarios.push({
+  mode:"properties", modeLabel:"PROPERTIES EXPLORER",
+  title:compound.name, formula:compound.formula,
+  summary:`Review the reference description, physical-state label, appearance and known applications for ${compound.name}.`,
+  record
+ });
+}
+
+let simulationPage=1;
+const simulationsPerPage=24;
+function renderSimulationLibrary(requestedPage=simulationPage){
+ const search=(document.getElementById("simulationSearch")?.value||"").trim().toLowerCase();
+ const mode=document.getElementById("simulationMode")?.value||"all";
+ const filtered=simulationScenarios.filter(item=>{
+  if(mode!=="all" && item.mode!==mode) return false;
+  const haystack=`${item.title} ${item.formula} ${item.summary} ${item.modeLabel}`.toLowerCase();
+  return !search || haystack.includes(search);
+ });
+ const pageCount=Math.max(1,Math.ceil(filtered.length/simulationsPerPage));
+ simulationPage=Math.min(Math.max(1,requestedPage),pageCount);
+ const start=(simulationPage-1)*simulationsPerPage;
+ const visible=filtered.slice(start,start+simulationsPerPage);
+ const grid=document.getElementById("simulationGrid");
+ const empty=document.getElementById("simulationEmpty");
+ if(!grid) return;
+ empty.style.display=filtered.length?"none":"block";
+ grid.innerHTML=visible.map(item=>{
+  const index=simulationScenarios.indexOf(item);
+  const summary=escapeCatalogueText(item.summary);
+  return `<article class="simulation-card">
+   <span class="simulation-tag">${escapeCatalogueText(item.modeLabel)}</span>
+   <h3>${escapeCatalogueText(item.title)}</h3>
+   <div class="sim-formula">${escapeCatalogueText(item.formula)}</div>
+   <p>${summary}</p>
+   <button type="button" onclick="openSimulationScenario(${index})">Open learning report</button>
+  </article>`;
+ }).join("");
+ document.getElementById("simulationTotal").innerText=`${filtered.length.toLocaleString()} matching scenarios · ${simulationScenarios.length.toLocaleString()} total`;
+ document.getElementById("simPageLabel").innerText=`Page ${simulationPage} of ${pageCount}`;
+ document.getElementById("simPrev").disabled=simulationPage<=1;
+ document.getElementById("simNext").disabled=simulationPage>=pageCount;
+}
+function changeSimulationPage(delta){renderSimulationLibrary(simulationPage+delta);}
+function openSimulationScenario(index){
+ const item=simulationScenarios[index];
+ if(!item) return;
+ const p={...item.record};
+ if(item.mode==="formula"){
+  const counts=formulaElementCounts(item.formula);
+  const symbols=symbolsInFormula(item.formula);
+  const total=Object.values(counts).reduce((a,b)=>a+b,0);
+  const breakdown=symbols.map(symbol=>`${elementMap[symbol]?.name||symbol} (${symbol}): ${counts[symbol]||1}`).join(", ");
+  p={
+   name:item.title,formula:item.formula,
+   equation:"Formula analysis only — this scenario does not represent a chemical reaction.",
+   type:"Formula and stoichiometry analysis",state:"Not assessed",
+   appearance:"Not assessed in formula analysis.",
+   properties:`Element composition: ${breakdown}. Total atoms per formula unit: ${total}. This is a symbolic count, not a prediction of physical behaviour.`,
+   uses:"Formula recognition and atom-count practice.",
+   fact:`${item.formula} contains ${total} total atom(s) per formula unit and ${symbols.length} element type(s).`
+  };
+ }else if(item.mode==="properties"){
+  p={...item.record,
+   equation:"Properties exploration only — this scenario does not represent a chemical reaction.",
+   fact:`Properties reference for ${item.title} (${item.formula}). Values and descriptions are educational catalogue notes, not a laboratory specification.`
+  };
+ }
+ currentProduct=p;
+ showPage("exam",document.querySelectorAll("nav button")[2]);
+ examine();
+}
+
+
+loadQuestion();
+renderSimulationLibrary(1);
+window.labReady=true;
+updateReactionCount();
+updateBeaker();
+highlightBondingElements();
+
+</script>
+
+</body>
+</html>
