@@ -701,6 +701,26 @@ nav {background:rgba(5,15,31,.78) !important;backdrop-filter:blur(12px);}
 @media(max-width:650px){.discovery-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.discovery-spotlight{animation:discoveryIn .45s ease both}@keyframes discoveryIn{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
 
+
+/* ELEMENT_DETECTIVE_V1 — self-contained educational mini-game */
+.detective-panel{margin-top:18px;border:1px solid rgba(135,118,255,.34);background:linear-gradient(135deg,rgba(25,30,67,.94),rgba(9,24,48,.96))}
+.detective-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.detective-kicker{font-size:11px;letter-spacing:1.5px;color:#b9b0ff}
+.detective-stats{display:flex;gap:8px;flex-wrap:wrap}
+.detective-stat{padding:7px 11px;border-radius:9px;border:1px solid rgba(177,164,255,.25);background:rgba(145,125,255,.09);font-size:12px;color:#dedaff}
+.detective-clue{margin:14px 0;padding:17px;border-radius:13px;border:1px solid rgba(160,148,255,.25);background:radial-gradient(circle at 85% 15%,rgba(145,125,255,.16),transparent 38%),rgba(8,17,39,.55)}
+.detective-clue-label{font-size:11px;letter-spacing:1.3px;color:#b9b0ff}
+.detective-clue-text{font-size:18px;line-height:1.5;font-weight:650;margin-top:6px}
+.detective-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.detective-option{padding:13px;border-radius:11px;border:1px solid rgba(155,166,255,.27);background:rgba(71,78,135,.16);color:#f1f1ff;text-align:left;cursor:pointer;min-height:52px}
+.detective-option:hover:not(:disabled){transform:translateY(-2px);border-color:#a99aff;background:rgba(145,125,255,.17)}
+.detective-option:disabled{cursor:default;opacity:.88}
+.detective-option.correct{border-color:#55d6a2;background:rgba(48,175,123,.16)}
+.detective-option.wrong{border-color:#ff9a9a;background:rgba(210,70,90,.14)}
+.detective-feedback{min-height:24px;margin:12px 0;color:#d8d6ff;font-size:13px;line-height:1.5}
+.detective-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.detective-options{grid-template-columns:1fr}.detective-clue-text{font-size:16px}}
+
 </style>
 </head>
 
@@ -3300,6 +3320,60 @@ highlightBondingElements();
    if(current)$("saveDiscovery").textContent="☆ Save favourite";
   });
   render();show(elements.find(e=>e.symbol==="H")||elements[0],"Your discovery deck is ready.");
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+
+
+<script>
+/* ELEMENT_DETECTIVE_V1 — identify elements from periodic-table clues */
+(function(){
+ function init(){
+  if(typeof elements==="undefined"||typeof category!=="function"||typeof descriptions==="undefined")return;
+  if(document.getElementById("elementDetective"))return;
+  const anchor=document.getElementById("elementDiscoveryDeck")||document.getElementById("elementCompareStudio")||document.getElementById("tableInfo");
+  if(!anchor)return;
+  const panel=document.createElement("section");panel.id="elementDetective";panel.className="panel detective-panel";
+  panel.innerHTML='<div class="detective-top"><div><div class="detective-kicker">MINI GAME · CHEMISTRY KNOWLEDGE</div><h2 style="margin:5px 0">🕵️ Element Detective</h2><p class="muted" style="margin:0">Decode the clues and identify the mystery element.</p></div><div class="detective-stats"><span class="detective-stat">⭐ Score: <b id="detectiveScore">0</b></span><span class="detective-stat">🔥 Streak: <b id="detectiveStreak">0</b></span><span class="detective-stat">Round: <b id="detectiveRound">1</b></span></div></div><div class="detective-clue"><div class="detective-clue-label">YOUR MYSTERY CLUES</div><div class="detective-clue-text" id="detectiveClue">Loading your first mystery…</div><div id="detectiveHint" class="muted" style="font-size:12px;margin-top:8px"></div></div><div class="detective-options" id="detectiveOptions"></div><div class="detective-feedback" id="detectiveFeedback" aria-live="polite">Choose the element that matches the clues.</div><div class="detective-actions"><button type="button" id="detectiveHintBtn" class="secondary">💡 Reveal a hint</button><button type="button" id="detectiveNextBtn" disabled>Next mystery →</button><button type="button" id="detectiveRestartBtn" class="secondary">↻ Restart game</button></div>';
+  anchor.insertAdjacentElement("afterend",panel);
+  const $=id=>document.getElementById(id);
+  let score=0,streak=0,round=1,target=null,answered=false,hintUsed=false;
+  const period=n=>n<=2?1:n<=10?2:n<=18?3:n<=36?4:n<=54?5:n<=86?6:7;
+  const family=e=>descriptions[category(e.number)]||"Element";
+  function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function newRound(){
+   target=elements[Math.floor(Math.random()*elements.length)];answered=false;hintUsed=false;
+   const clues=["I belong to the "+family(target)+" family and sit in period "+period(target.number)+".","My atomic number is "+target.number+". I am classified as a "+family(target).toLowerCase()+".","Find me in period "+period(target.number)+". My atomic number is "+target.number+"."];
+   $("detectiveClue").textContent=clues[Math.floor(Math.random()*clues.length)];
+   $("detectiveHint").textContent="One hint is available if you need it.";
+   const distractors=shuffle(elements.filter(e=>e.symbol!==target.symbol)).slice(0,3);
+   const choices=shuffle([target,...distractors]);
+   $("detectiveOptions").innerHTML="";
+   choices.forEach(e=>{
+    const btn=document.createElement("button");btn.type="button";btn.className="detective-option";btn.textContent=e.name+" ("+e.symbol+")";
+    btn.addEventListener("click",()=>answer(e,btn));$("detectiveOptions").appendChild(btn);
+   });
+   $("detectiveRound").textContent=round;$("detectiveFeedback").textContent="Which element matches the clues?";
+   $("detectiveHintBtn").disabled=false;$("detectiveNextBtn").disabled=true;
+  }
+  function answer(choice,button){
+   if(answered)return;answered=true;
+   const buttons=Array.from($("detectiveOptions").querySelectorAll("button"));
+   buttons.forEach(b=>{b.disabled=true;if(b.textContent===target.name+" ("+target.symbol+")")b.classList.add("correct");});
+   if(choice.symbol===target.symbol){score+=hintUsed?5:10;streak++;$("detectiveFeedback").textContent="✨ Correct! "+target.name+" is the mystery element. "+(hintUsed?"+5 points with a hint.":"+10 points!");}
+   else{streak=0;button.classList.add("wrong");$("detectiveFeedback").textContent="Not quite! The answer is "+target.name+" ("+target.symbol+"). Keep going — the next mystery is waiting.";}
+   $("detectiveScore").textContent=score;$("detectiveStreak").textContent=streak;$("detectiveHintBtn").disabled=true;$("detectiveNextBtn").disabled=false;
+  }
+  $("detectiveHintBtn").addEventListener("click",()=>{
+   if(hintUsed||answered)return;hintUsed=true;
+   $("detectiveHint").textContent="Hint: The element symbol begins with “"+target.symbol.charAt(0)+"”. Its atomic number is "+target.number+".";
+   $("detectiveFeedback").textContent="Hint revealed. A correct answer is now worth 5 points.";
+   $("detectiveHintBtn").disabled=true;
+  });
+  $("detectiveNextBtn").addEventListener("click",()=>{if(!answered)return;round++;newRound();});
+  $("detectiveRestartBtn").addEventListener("click",()=>{score=0;streak=0;round=1;$("detectiveScore").textContent="0";$("detectiveStreak").textContent="0";newRound();});
+  newRound();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
